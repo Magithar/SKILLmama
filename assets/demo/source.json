@@ -1,0 +1,9 @@
+{
+  "source": "assets/skillmama-antigravity-demo.gif",
+  "sha256": "32612e0448fa9022fbfa88e7bc6e243165c2bacf83e6d0073b7585b551f2ac61",
+  "durationSeconds": 35,
+  "width": 900,
+  "height": 585,
+  "note": "Original footage reframed with documented cuts and freeze frames; see SCRIPT.md and build.mjs. Captions and a new end card use the green and white palette.",
+  "outputDurationSeconds": 30
+}

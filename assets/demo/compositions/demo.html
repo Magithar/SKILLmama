@@ -1,0 +1,37 @@
+<template>
+<style>
+*{box-sizing:border-box}
+#root{position:relative;width:100%;height:100%;overflow:hidden;background:#121914;color:#f4f3ec;font-family:system-ui,sans-serif}
+header{position:absolute;left:38px;top:12px;color:#aee6be;font-size:19px;font-weight:700;letter-spacing:1px}
+video{position:absolute;left:0;top:135px;width:900px;height:585px;object-fit:cover;object-position:top}
+.caption{position:absolute;left:38px;top:42px;width:824px;pointer-events:none}
+h1{font-size:29px;line-height:1.15;letter-spacing:-.5px;margin:0 0 10px}
+p{font-size:19px;line-height:1.3;margin:0;color:#d1ded4}
+.end-card{position:absolute;inset:135px 0 0;background:#121914;padding:76px 70px}
+.end-card h2{font-size:39px;line-height:1.15;margin:0 0 34px;max-width:740px}
+.end-card p{font-size:25px;line-height:1.5;margin:0 0 18px}
+.end-card strong{color:#aee6be}
+.end-card .link{font-size:23px;margin-top:38px;color:#aee6be}
+.example{position:absolute;right:38px;top:12px;font-size:19px;color:#d1ded4}
+.cli-card pre{margin:0 0 30px;padding:24px;background:#0c110e;border-left:4px solid #aee6be;font-family:monospace;font-size:29px;line-height:1.7;color:#f4f3ec}
+.cli-card .note{font-size:22px}
+</style>
+<div id="root" data-composition-id="demo">
+  <header>SKILLmama</header>
+  <span id="demo-example" class="clip example" data-start="0" data-duration="20" data-track-index="3" data-track-kind="graphics">Recorded example</span>
+  <video id="demo-recording" class="clip" src="assets/edited-recording.mp4" data-start="0" data-duration="20" data-track-index="0" data-track-kind="video" muted playsinline></video>
+  <section id="demo-select" class="clip caption" data-start="0" data-duration="2.5" data-track-index="1" data-track-kind="captions"><h1>Start with the skill.</h1><p>Type / and select SKILLmama in Antigravity.</p></section>
+  <section id="demo-request" class="clip caption" data-start="2.5" data-duration="3" data-track-index="1" data-track-kind="captions"><h1>Tell it what you need.</h1><p>“Find me the best vector database for a Python project.”</p></section>
+  <section id="demo-constraints" class="clip caption" data-start="5.5" data-duration="3" data-track-index="1" data-track-kind="captions"><h1>Set your constraints.</h1><p>This run replies “none” to search broadly.</p></section>
+  <section id="demo-search" class="clip caption" data-start="8.5" data-duration="3" data-track-index="1" data-track-kind="captions"><h1>Search the ecosystem.</h1><p>Find candidates across repositories, MCP servers and packages.</p></section>
+  <section id="demo-ranking" class="clip caption" data-start="11.5" data-duration="4" data-track-index="1" data-track-kind="captions"><h1>See how the candidates compare.</h1><p>Scores weigh compatibility, popularity, maintenance and simplicity.</p></section>
+  <section id="demo-result" class="clip caption" data-start="15.5" data-duration="4.5" data-track-index="1" data-track-kind="captions"><h1>Trade-offs, sources and install commands.</h1><p>Recorded results · scores and security findings can change.</p></section>
+  <section id="demo-start" class="clip caption" data-start="20" data-duration="4" data-track-index="1" data-track-kind="captions"><h1>Try it in your project.</h1><p>Follow the install steps in the README.</p></section>
+  <section id="demo-end" class="clip end-card" data-start="20" data-duration="4" data-track-index="2" data-track-kind="graphics" data-hold><h2>Find the right tool for your project.</h2><p><strong>1.</strong> Install SKILLmama for your agent.</p><p><strong>2.</strong> Select the skill. Ask your question.</p><p class="link">github.com/Magithar/SKILLmama</p></section>
+  <section id="demo-cli-caption" class="clip caption" data-start="24" data-duration="6" data-track-index="1" data-track-kind="captions"><h1>Prefer the terminal?</h1><p>Scan your stack or check a package. Requires Node.js 20+.</p></section>
+  <section id="demo-cli" class="clip end-card cli-card" data-start="24" data-duration="6" data-track-index="2" data-track-kind="graphics" data-hold><h2>Install the CLI with npm.</h2><pre>npm install -g skillmama
+skillmama scan .</pre><p class="note">For ranked recommendations, use the agent skill.</p><p class="link">github.com/Magithar/SKILLmama</p></section>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script>const tl=gsap.timeline({paused:true});window.__timelines['demo']=tl;</script>
+</template>

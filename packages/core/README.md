@@ -2,6 +2,16 @@
 
 Score a library, SDK, or tool the same way SKILLmama's agent skill does, from the terminal.
 
+Requires Node.js 20 or later. Install the CLI globally:
+
+```bash
+npm install -g skillmama
+skillmama scan .
+skillmama check lodash --version 4.17.15
+```
+
+Or run without a global install:
+
 ```bash
 npx skillmama scan .                             # what's already in this project
 npx skillmama check lodash --version 4.17.15     # live OSV + publisher-continuity + factor bands
