@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SKILLmama recorded run (short)</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+  @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-400.woff2"); font-weight: 400; }
+  @font-face { font-family: "JetBrains Mono"; src: url("assets/fonts/JetBrainsMono-700.woff2"); font-weight: 700; }
+  :root { --bg: #0b0b0b; --cream: #fbf1df; --green: #5bc476; --dim: #77706a; --line: #2a2a2a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); }
+  #root { position: relative; width: 1920px; height: 1440px; overflow: hidden; background: var(--bg); color: var(--cream); font-family: "JetBrains Mono", monospace; }
+  .topline { position: absolute; left: 164px; right: 164px; top: 34px; display: flex; justify-content: space-between; align-items: baseline; font-size: 38px; }
+  .brand { color: var(--green); font-weight: 700; letter-spacing: 0.08em; }
+  .tag { color: #a89f90; }
+  .stage { position: absolute; left: 164px; top: 110px; width: 1592px; height: 1180px; overflow: hidden; background: #1a1a1a; }
+  .frame { position: absolute; left: 164px; top: 110px; width: 1592px; height: 1180px; border: 2px solid var(--line); pointer-events: none; z-index: 3; }
+  .cam { position: absolute; left: 0; top: 0; width: 1592px; }
+  #camV { height: 1180px; }
+  #rec { position: absolute; left: 0; top: 0; width: 1592px; height: 1180px; }
+  #camP { height: 2412px; opacity: 0; }
+  #page { position: absolute; left: 0; top: 0; width: 1592px; height: 2412px; display: block; }
+  /* A highlight: the area stays lit, everything around it dims, green boxes draw on. */
+  .hl { position: absolute; opacity: 0; }
+  .hl .dimmer { position: absolute; inset: -8px; box-shadow: 0 0 0 6000px rgba(0, 0, 0, 0.42); }
+  .hl .bx { position: absolute; }
+  .hl svg { position: absolute; left: -4px; top: -4px; width: calc(100% + 8px); height: calc(100% + 8px); overflow: visible; }
+  .hl rect { fill: none; stroke: var(--green); stroke-width: 5; }
+  .strip { position: absolute; left: 164px; right: 164px; top: 1318px; height: 84px; display: flex; align-items: center; justify-content: center; gap: 28px; font-size: 40px; font-weight: 700; }
+  .step { color: var(--dim); }
+  .sep { color: var(--dim); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-width="1920" data-height="1440" data-duration="44" data-fps="30">
+  <div class="topline"><span class="brand">SKILLmama</span><span class="tag">Recorded run · Claude Code</span></div>
+
+  <div class="stage" id="stage" data-layout-allow-overflow>
+    <!-- Moving shots, 0 to 19s. -->
+    <div class="cam" id="camV" data-layout-allow-overflow>
+      <video id="rec" class="clip" src="assets/recording.mp4" data-start="0" data-duration="19" data-track-index="0" muted playsinline></video>
+      <div class="hl" id="hlSec" style="left:36px; top:676px; width:922px; height:42px;"><div class="dimmer"></div><div class="bx" style="inset:0"><svg><rect width="100%" height="100%" pathLength="1"/></svg></div></div>
+    </div>
+    <!-- Held results, 19 to 44s: one tall still of the results page, scrolled and zoomed. -->
+    <div class="cam" id="camP" data-hold data-layout-allow-overflow>
+      <img id="page" src="assets/page.png" alt="">
+      <div class="hl" id="hlScore" style="left:1250px; top:608px; width:150px; height:500px;"><div class="dimmer"></div><div class="bx" style="inset:0"><svg><rect width="100%" height="100%" pathLength="1"/></svg></div></div>
+      <div class="hl" id="hlWin" style="left:112px; top:1244px; width:726px; height:42px;"><div class="dimmer"></div><div class="bx" style="inset:0"><svg><rect width="100%" height="100%" pathLength="1"/></svg></div></div>
+      <div class="hl" id="hlPass" style="left:56px; top:2165px; width:1296px; height:139px;"><div class="dimmer"></div><div class="bx" id="hlPassBox" style="inset:0"><svg><rect width="100%" height="100%" pathLength="1"/></svg></div></div>
+    </div>
+  </div>
+  <div class="frame"></div>
+
+  <div id="fade" style="position:absolute; inset:0; background:#0b0b0b; opacity:0; pointer-events:none; z-index:10;"></div>
+
+  <div class="strip" id="strip">
+    <span class="step" id="st0">Scan</span><span class="sep">·</span>
+    <span class="step" id="st1">Constraints</span><span class="sep">·</span>
+    <span class="step" id="st2">Security check</span><span class="sep">·</span>
+    <span class="step" id="st3">Results</span>
+  </div>
+</div>
+<script>
+  var tl = gsap.timeline({ paused: true });
+  var GREEN = "#5bc476", CREAM = "#fbf1df";
+  var SW = 1592, SH = 1180, ZMAX = 1.6, P = 2412;
+
+  // Step strip: green while current, cream once done.
+  [[0, 8], [8, 14], [14, 19], [19, 42]].forEach(function (s, i) {
+    tl.to("#st" + i, { color: GREEN, duration: 0.25 }, s[0]);
+    tl.to("#st" + i, { color: CREAM, duration: 0.25 }, s[1]);
+  });
+
+  // Camera: centre a rect (in the camera's own coordinates) in the stage, zoomed to fit
+  // its width (at most ZMAX), clamped so no empty edge shows.
+  gsap.set(["#camV", "#camP"], { transformOrigin: "0 0", x: 0, y: 0, scale: 1 });
+  function view(x0, y0, x1, y1, contentH) {
+    var z = Math.min(ZMAX, (SW * 0.88) / (x1 - x0), (SH * 0.7) / (y1 - y0));
+    z = Math.max(1, z);
+    var tx = SW / 2 - z * (x0 + x1) / 2, ty = SH / 2 - z * (y0 + y1) / 2;
+    tx = Math.min(0, Math.max(SW - z * SW, tx));
+    ty = Math.min(0, Math.max(SH - z * contentH, ty));
+    return { x: tx, y: ty, scale: z };
+  }
+  var EASE = "power2.inOut";
+  function move(cam, v, at, dur) { tl.to(cam, Object.assign({}, v, { duration: dur, ease: EASE }), at); }
+  function highlight(id, boxes, start, end) {
+    tl.fromTo("#" + id, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, start);
+    boxes.forEach(function (b, i) {
+      tl.fromTo(b + " rect", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.inOut" }, start + i * 0.2);
+    });
+    tl.to("#" + id, { opacity: 0, duration: 0.3, ease: "power1.in" }, end - 0.3);
+  }
+
+  // Security check (video): zoom onto the OSV sentence.
+  move("#camV", view(36, 676, 1026, 718, SH), 14.4, 0.9);
+  highlight("hlSec", ["#hlSec"], 15.3, 19);
+
+  // Results page, from 19s. Starts framed like the old shortlist shot, unzoomed.
+  tl.set("#camP", { opacity: 1, x: 0, y: -169, scale: 1 }, 19);
+  tl.set("#camV", { opacity: 0 }, 19);
+  // Shortlist: the whole table, Score column boxed.
+  move("#camP", view(30, 596, 1420, 1120, P), 19.4, 0.9);
+  highlight("hlScore", ["#hlScore"], 20.3, 25.6);
+  // Scroll and zoom to the winner line.
+  move("#camP", view(112, 1244, 955, 1286, P), 25.6, 1.1);
+  highlight("hlWin", ["#hlWin"], 26.8, 32.6);
+  // Scroll and zoom to Security: PASS and Install.
+  move("#camP", view(56, 2165, 1352, 2304, P), 32.6, 1.2);
+  highlight("hlPass", ["#hlPassBox"], 33.9, 41.6);
+  // Zoom back out over the #1 pick, then fade.
+  move("#camP", { x: 0, y: -(P - SH), scale: 1 }, 41.8, 1.0);
+  tl.fromTo("#fade", { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power1.in" }, 43.05);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@
   SKILLmama eliminates the hours spent researching which library, SDK, or tool to use.<br/>
   It scans your project's actual stack, searches across 4 tiers of the ecosystem plus a companion-skills pass,<br/>
   and returns the top 3 ranked picks with scored evidence, install commands and links.<br/><br/>
-  Works with <a href="#claude-code">Claude Code</a>, <a href="#claudeai-web--desktop">Claude.ai</a>, <a href="#openai-codex">OpenAI Codex</a>, and <a href="#antigravity">Antigravity</a>.
+  Works with <a href="#claude-code">Claude Code</a>, <a href="#claudeai-web--desktop">Claude.ai</a>, <a href="#openai-codex">OpenAI Codex</a>, <a href="#antigravity">Antigravity</a>, and <a href="#opencode">OpenCode</a>.
 </p>
 
 ---
@@ -23,6 +23,20 @@
 ---
 
 ## See it in action
+
+**What SKILLmama does, in 30 seconds**
+
+![SKILLmama in 30 seconds: your AI suggests a library, SKILLmama checks fit and safety, then ranks the top 3](assets/skillmama-explainer.gif)
+
+The scores in this overview are examples.
+
+**A real run in Claude Code (44s)**
+
+![SKILLmama in Claude Code: scan the project, confirm constraints, run security checks, and rank the results](assets/skillmama-demo-short.gif)
+
+The question here is how to cache GitHub and npm API responses in a CLI. The scores and security results belong to this recorded run.
+
+**In Antigravity**
 
 ![SKILLmama running inside Antigravity](assets/skillmama-antigravity-demo.gif)
 
@@ -55,6 +69,7 @@ Ten posts on Dev.to about how SKILLmama was built.
 | Claude.ai | Zip `skillmama/` and upload it under Customize → Skills ([steps](#claudeai-web--desktop)) |
 | OpenAI Codex | Copy one file into `~/.codex/skills/` ([steps](#openai-codex)) |
 | Antigravity | Copy one file into `~/.gemini/config/skills/` ([steps](#antigravity)) |
+| OpenCode | Use the Claude Code install, or copy one file into `~/.config/opencode/skills/` ([steps](#opencode)) |
 
 Codex and Antigravity need the manual copy because of an upstream CLI bug
 ([details](#why-codex-and-antigravity-need-a-manual-copy)).
@@ -139,6 +154,27 @@ Phase 1.5 constraint question rather than a generic answer. Plain prompts that d
 > `~/.agents/skills/`, which Antigravity never reads. Still reproduces on `skills@1.7.6`
 > (2026-11-06). See [why](#why-codex-and-antigravity-need-a-manual-copy).
 
+### OpenCode
+
+OpenCode also reads skills from Claude Code's folder. If you already ran the
+[Claude Code install](#claude-code), there is nothing else to do: OpenCode picks up
+`~/.claude/skills/skillmama/` on its own.
+
+Without Claude Code, copy the file into OpenCode's own global skills folder:
+
+```bash
+mkdir -p ~/.config/opencode/skills/skillmama
+curl -sL https://raw.githubusercontent.com/Magithar/SKILLmama/main/skillmama/SKILL.md \
+  -o ~/.config/opencode/skills/skillmama/SKILL.md
+```
+
+Then ask which library or tool to use. OpenCode loads the skill through its skill tool.
+
+OpenCode was live-tested on 2026-12-06 with the skill loaded from `~/.claude/skills/`. The run
+scanned this repository read-only and asked for constraints, and changed no files. The search,
+security check and ranked results were not part of that test, and neither was the
+`~/.config/opencode/skills/` path.
+
 ### Optional — install and verify in one command
 
 [`skill-land`](https://github.com/Magithar/skill-land) ([npm](https://www.npmjs.com/package/skill-land))
@@ -202,9 +238,10 @@ location differs.
 | OpenAI Codex | `~/.codex/skills/skillmama/`        | ❌ writes to `~/.agents/skills/` | ✅     |
 | Antigravity  | `~/.gemini/config/skills/skillmama/`| ❌ writes to `~/.agents/skills/` | ✅     |
 | Claude.ai    | n/a, upload only                    | n/a                 | n/a               |
+| OpenCode     | `~/.config/opencode/skills/skillmama/` (also reads `~/.claude/skills/`) | not tested | not tested |
 
-Project-scoped installs go in `.claude/skills/` for Claude Code and `.agents/skills/` for Codex
-and Antigravity.
+Project-scoped installs go in `.claude/skills/` for Claude Code, `.agents/skills/` for Codex
+and Antigravity, and `.opencode/skills/` for OpenCode.
 
 Notes:
 

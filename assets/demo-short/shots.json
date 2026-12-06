@@ -1,0 +1,76 @@
+{
+ "moving": [
+  {
+   "id": "ask",
+   "time": 8,
+   "duration": 4,
+   "y": 290
+  },
+  {
+   "id": "scan",
+   "time": 24,
+   "duration": 4,
+   "y": 180
+  },
+  {
+   "id": "constraints",
+   "time": 35,
+   "duration": 6,
+   "y": 400
+  },
+  {
+   "id": "security",
+   "time": 139,
+   "duration": 5,
+   "y": 400,
+   "cursorPatch": {
+    "note": "Mouse cursor over flat background; covered with background from 60px to its left.",
+    "x": 1394,
+    "y": 1512,
+    "w": 32,
+    "h": 42,
+    "fromX": 1334
+   }
+  }
+ ],
+ "page": {
+  "note": "Held results: one tall still stitched from the 170s and 175s frames. The 175s frame is the same page scrolled 896 source px further. Rows below 1680 are the app's input box and are left out.",
+  "top": {
+   "time": 170,
+   "rows": [
+    0,
+    1680
+   ]
+  },
+  "bottom": {
+   "time": 175,
+   "rows": [
+    784,
+    1680
+   ]
+  },
+  "scrollOffset": 896,
+  "cursorPatches": [
+   {
+    "note": "Cursor in the 170s frame, right of the Maint score of cacheable-request. Same page area taken from the 175s frame (896 rows up).",
+    "part": "top",
+    "x": 1448,
+    "y": 1144,
+    "w": 42,
+    "h": 52,
+    "fromTime": 175,
+    "fromY": 248
+   },
+   {
+    "note": "Cursor in the 175s frame, over 'type cast'. Same page area taken from the 180s frame (scrolled 858 rows further).",
+    "part": "bottom",
+    "x": 1448,
+    "y": 1144,
+    "w": 42,
+    "h": 52,
+    "fromTime": 180,
+    "fromY": 286
+   }
+  ]
+ }
+}

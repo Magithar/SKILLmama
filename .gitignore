@@ -23,3 +23,9 @@ brag-output*/
 
 # local WhatsApp sticker conversions
 /assets/stickers/whatsapp/
+
+# README videos: only the GIFs are committed; MP4s and render artifacts stay local
+/assets/skillmama-explainer.mp4
+/assets/skillmama-demo-short.mp4
+/assets/demo-short/assets/recording.mp4
+/assets/demo-short/.hyperframes/
