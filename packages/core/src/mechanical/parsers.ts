@@ -114,10 +114,7 @@ export function parsePyprojectToml(contents: string): string[] {
  *  (`alias = { package = "real-crate", ... }`), where the aliased crate
  *  name is the actual evidence and the local alias usually resolves to
  *  nothing. Both names are emitted; the registry keeps what is real. */
-export function parseCargoToml(contents: string): string[] {
-  const doc: unknown = parseToml(contents);
-  const names: string[] = [];
-  if (!isRecord(doc)) return names;
+function collectCargoDependencies(doc: Record<string, unknown>, names: string[]): void {
   for (const section of ["dependencies", "dev-dependencies", "build-dependencies"]) {
     const deps = doc[section];
     if (!isRecord(deps)) continue;
@@ -126,6 +123,18 @@ export function parseCargoToml(contents: string): string[] {
       if (isRecord(value) && typeof value.package === "string") {
         names.push(value.package);
       }
+    }
+  }
+}
+
+export function parseCargoToml(contents: string): string[] {
+  const doc: unknown = parseToml(contents);
+  const names: string[] = [];
+  if (!isRecord(doc)) return names;
+  collectCargoDependencies(doc, names);
+  if (isRecord(doc.target)) {
+    for (const target of Object.values(doc.target)) {
+      if (isRecord(target)) collectCargoDependencies(target, names);
     }
   }
   return names;

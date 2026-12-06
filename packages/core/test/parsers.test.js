@@ -180,6 +180,30 @@ async function withTempProject(files, run) {
   }
 }
 
+test("Rust scan recognizes platform-specific dependencies across dependency sections", async () => {
+  await withTempProject({
+    "Cargo.toml": `
+[target.'cfg(unix)'.dependencies]
+cache = { package = "redis", version = "0.25" }
+
+[target.x86_64-pc-windows-msvc.dev-dependencies]
+axum = "0.7"
+
+[target.'cfg(unix)'.build-dependencies]
+serde = "1"
+
+[package.metadata.dependencies]
+rails = "7"
+`,
+  }, async (dir) => {
+    const { matchedDependencies } = await analyzeProject(dir);
+    assert.deepEqual(matchedDependencies.redis, ["redis"]);
+    assert.deepEqual(matchedDependencies.axum, ["axum"]);
+    assert.equal(matchedDependencies.rails, undefined);
+    assert.deepEqual(parseCargoToml("[target.'cfg(unix)'.build-dependencies]\nserde = '1'"), ["serde"]);
+  });
+});
+
 test("empty directory: all categories present and empty, no deploymentTarget", async () => {
   await withTempProject({}, async (dir) => {
     const profile = await analyzeProject(dir);
