@@ -8,60 +8,57 @@
 </p>
 
 <p align="center">
-  SKILLmama eliminates the hours spent researching which library, SDK, or tool to use.<br/>
-  It scans your project's actual stack, searches across 4 tiers of the ecosystem plus a companion-skills pass,<br/>
-  and returns the top 3 ranked picks with scored evidence, install commands and links.<br/><br/>
-  Works with <a href="#claude-code">Claude Code</a>, <a href="#claudeai-web--desktop">Claude.ai</a>, <a href="#openai-codex">OpenAI Codex</a>, <a href="#antigravity">Antigravity</a>, and <a href="#opencode">OpenCode</a>.
+  Ask your AI which library, SDK, MCP server or tool to use, and SKILLmama answers for your actual project.<br/>
+  It reads your stack, searches GitHub, MCP servers and package registries, checks each pick against live<br/>
+  security advisories, and ranks the top 3 with scores you can check, install commands and links.
+</p>
+
+<p align="center">
+  <code>npx skills add Magithar/SKILLmama -a claude-code -g</code><br/>
+  then type <code>/skillmama</code> in Claude Code
+</p>
+
+<p align="center">
+  Also works with <a href="#claudeai-web--desktop">Claude.ai</a>, <a href="#openai-codex">OpenAI Codex</a>, <a href="#antigravity">Antigravity</a> and <a href="#opencode">OpenCode</a>.
 </p>
 
 ---
 
 <p align="center">
-  <a href="#see-it-in-action">Demo</a> • <a href="#build-in-public-series">Series</a> • <a href="#install">Install</a> • <a href="#usage">Usage</a> • <a href="#ai-adapters">AI Adapters</a> • <a href="#core-workflow">Core Workflow</a> • <a href="#ranking-formula">Ranking Formula</a> • <a href="#4-tier-search-hierarchy">4-Tier Search</a> • <a href="#output-format">Output Format</a> • <a href="#end-to-end-example">Example</a> • <a href="#project-structure">Project Structure</a> • <a href="#packages">Packages</a> • <a href="#evals">Evals</a> • <a href="#roadmap">Roadmap</a> • <a href="#stickers">Stickers</a>
+  <a href="#see-it-in-action">Demo</a> • <a href="#install">Install</a> • <a href="#usage">Usage</a> • <a href="#core-workflow">How it works</a> • <a href="#security--quality-gate">Security</a> • <a href="#end-to-end-example">Example</a>
 </p>
 
 ---
 
 ## See it in action
 
-**What SKILLmama does, in 30 seconds**
+**Your AI suggests a package. SKILLmama checks it first.**
 
 ![SKILLmama in 30 seconds: your AI suggests a library, SKILLmama checks fit and safety, then ranks the top 3](assets/skillmama-explainer.gif)
 
 The scores in this overview are examples.
 
-**A real run in Claude Code (44s)**
+**A real run: picking an HTTP cache for a CLI**
 
 ![SKILLmama in Claude Code: scan the project, confirm constraints, run security checks, and rank the results](assets/skillmama-demo-short.gif)
 
-The question here is how to cache GitHub and npm API responses in a CLI. The scores and security results belong to this recorded run.
+Recorded in Claude Code. The question was how to cache GitHub and npm API responses in a CLI, and the scores and security results belong to this run.
 
-**In Antigravity**
+In the [full example below](#end-to-end-example), Qdrant ranks #1 for a FastAPI project and Chroma is
+blocked: it has a CRITICAL advisory with no fixed version.
+
+<details>
+<summary><b>In Antigravity</b></summary>
 
 ![SKILLmama running inside Antigravity](assets/skillmama-antigravity-demo.gif)
 
----
-
-## Build-in-public series
-
-Ten posts on Dev.to about how SKILLmama was built.
-
-| Part | Topic |
-| ---- | ----- |
-| [1](https://dev.to/magithar/stop-guessing-which-library-to-use-i-built-an-ai-capability-discovery-engine-3p7p) | Scoring formula, 5-tier search, end-to-end example |
-| [2](https://dev.to/magithar/a-high-score-means-nothing-if-the-tool-is-dangerous-so-i-added-a-security-gate-3hpc) | Security gate, SQP rules, companion skills |
-| [3](https://dev.to/magithar/i-got-tired-of-asking-what-am-i-missing-so-i-made-my-ai-ask-first-g8) | Project scanner, Flow B, gap analysis |
-| [4](https://dev.to/magithar/a-reader-pointed-out-my-ask-first-principle-only-covered-half-my-tool-so-i-fixed-it-345c) | Phase 1.5, constraint confirmation in Flow A |
-| [5](https://dev.to/magithar/the-bug-was-in-my-own-instructions-not-my-code-255p) | Tested my own install instructions, found they were wrong |
-| [6](https://dev.to/magithar/i-watched-a-talk-called-dont-ship-skills-without-evals-then-checked-if-mine-had-any-1k0e) | Eval harness, trigger-classification tests, bugs found by testing instead of assuming |
-| [7](https://dev.to/magithar/i-asked-the-same-question-with-and-without-my-own-skill-the-version-without-it-won-on-one-thing-5gjn) | Paired skill-on/skill-off ablation, the deployment persistence check it exposed, and the live CVE it later caught |
-| [8](https://dev.to/magithar/a-reader-asked-what-my-security-check-actually-verifies-the-honest-answer-sent-me-back-to-the-1fif) | Building the live OSV.dev and npm publisher-continuity checks, and the real CVE that proved them |
-| [9](https://dev.to/magithar/i-wrote-code-for-a-skill-thats-supposed-to-require-judgment-heres-where-i-drew-the-line-4j81) | The mechanical/judgment boundary, the conformance test, and the crates.io extension |
-| [10](https://dev.to/magithar/building-verifiable-security-checks-source-linked-scores-and-honest-verdicts-in-skillmama-511c) | Version and timestamp on every verdict, source links on every score, PyPI downloads, and the skills.sh audit fix |
+</details>
 
 ---
 
 ## Install
+
+One file, [skillmama/SKILL.md](skillmama/SKILL.md), runs on every platform. Only the place you put it differs.
 
 | Agent | How |
 |-------|-----|
@@ -71,20 +68,17 @@ Ten posts on Dev.to about how SKILLmama was built.
 | Antigravity | Copy one file into `~/.gemini/config/skills/` ([steps](#antigravity)) |
 | OpenCode | Use the Claude Code install, or copy one file into `~/.config/opencode/skills/` ([steps](#opencode)) |
 
-Codex and Antigravity need the manual copy because of an upstream CLI bug
-([details](#why-codex-and-antigravity-need-a-manual-copy)).
+For a single project instead of a global install, use `.claude/skills/` for Claude Code,
+`.agents/skills/` for Codex and Antigravity, and `.opencode/skills/` for OpenCode.
 
 ### Claude Code
-
-The upstream CLI works correctly for Claude Code:
 
 ```bash
 npx skills add Magithar/SKILLmama -a claude-code -g
 ```
 
-Installs to `~/.claude/skills/skillmama/`. Pass `-a claude-code` explicitly: without it the CLI
-auto-detects the *calling* agent from the environment, so running it from inside another agent's
-shell installs to that agent instead.
+Installs to `~/.claude/skills/skillmama/`. Keep `-a claude-code`: without it the CLI guesses the
+agent from the environment, and from inside another agent's shell it installs to that agent instead.
 
 Then type `/skillmama` in any Claude Code session.
 
@@ -100,9 +94,6 @@ Then type `/skillmama` in any Claude Code session.
 
 ### OpenAI Codex
 
-Codex has a native global skills directory, `~/.codex/skills/`. The upstream CLI does **not**
-write there ([why](#why-codex-and-antigravity-need-a-manual-copy)), so copy it yourself:
-
 ```bash
 mkdir -p ~/.codex/skills/skillmama
 curl -sL https://raw.githubusercontent.com/Magithar/SKILLmama/main/skillmama/SKILL.md \
@@ -111,18 +102,17 @@ curl -sL https://raw.githubusercontent.com/Magithar/SKILLmama/main/skillmama/SKI
 
 Then ask naturally: `codex "find me the best job queue for this project"`.
 
+<details>
+<summary>Testing notes</summary>
+
 Codex was live-tested on 2026-09-27 with an explicit `/skillmama` invocation.
 The run scanned this repository, asked for constraints, searched all four tiers
 plus companion skills, produced scored results, and reported unavailable
 security evidence as unverified rather than claiming a pass.
 
-### Antigravity
+</details>
 
-Global skills live in `~/.gemini/config/skills/`, which is shared by all three Antigravity
-surfaces (2.0, IDE, and the `agy` CLI) since Google consolidated their config. Confirmed by live
-testing here and independently in
-[#1470](https://github.com/vercel-labs/skills/issues/1470), including extraction
-from the `agy` binary's own embedded docs.
+### Antigravity
 
 1. Copy the file:
 
@@ -136,23 +126,34 @@ from the `agy` binary's own embedded docs.
    to confirm. SKILLmama should appear in the list and in the `/` command picker.
 
 3. **Invoke it explicitly.** Type `/` and select **SKILLmama** from the picker (or type `SKILLmama`
-   before your request), then your capability question:
+   before your request), then your question:
 
    ```
    SKILLmama find me the best vector database for a Python project
    ```
 
-For a project-scoped install instead, put it in `<workspace>/.agents/skills/skillmama/SKILL.md`.
+This folder is shared by all three Antigravity surfaces (2.0, the IDE and the `agy` CLI). Don't use
+`npx skills add -a antigravity`: it reports success but writes to a folder Antigravity never reads
+([why](#why-codex-and-antigravity-need-a-manual-copy)).
+
+<details>
+<summary>Testing notes</summary>
+
+The folder was confirmed by live testing here and independently in
+[#1470](https://github.com/vercel-labs/skills/issues/1470), including extraction
+from the `agy` binary's own embedded docs.
 
 Explicit invocation was confirmed in live testing: it triggered the real pipeline, starting with a
 Phase 1.5 constraint question rather than a generic answer. Plain prompts that don't name
 `SKILLmama` were not confirmed to trigger the skill.
 
-> Per [Antigravity's official Agent Skills docs](https://antigravity.google/docs/skills), the agent is also supposed to auto-trigger relevant skills from context alone, without explicit invocation — driven by the skill's `description:` frontmatter. We haven't verified that mode here (only explicit invocation was tested), so treat auto-trigger as unconfirmed and invoke explicitly for now.
+Per [Antigravity's official Agent Skills docs](https://antigravity.google/docs/skills), the agent
+should also pick relevant skills from context alone, based on the skill's `description:`
+frontmatter. Only explicit invocation was tested here, so treat that as unconfirmed.
 
-> ⚠️ `npx skills add Magithar/SKILLmama -a antigravity -g` reports success but writes to
-> `~/.agents/skills/`, which Antigravity never reads. Still reproduces on `skills@1.7.6`
-> (2026-11-06). See [why](#why-codex-and-antigravity-need-a-manual-copy).
+The `npx skills add -a antigravity` problem still reproduced on `skills@1.7.6` (2026-11-06).
+
+</details>
 
 ### OpenCode
 
@@ -170,12 +171,17 @@ curl -sL https://raw.githubusercontent.com/Magithar/SKILLmama/main/skillmama/SKI
 
 Then ask which library or tool to use. OpenCode loads the skill through its skill tool.
 
+<details>
+<summary>Testing notes</summary>
+
 OpenCode was live-tested on 2026-12-06 with the skill loaded from `~/.claude/skills/`. The run
 scanned this repository read-only and asked for constraints, and changed no files. The search,
 security check and ranked results were not part of that test, and neither was the
 `~/.config/opencode/skills/` path.
 
-### Optional — install and verify in one command
+</details>
+
+### Optional: install and verify in one command
 
 [`skill-land`](https://github.com/Magithar/skill-land) ([npm](https://www.npmjs.com/package/skill-land))
 installs to several agents in one command and **exits non-zero if the file didn't land**:
@@ -189,14 +195,19 @@ Not required. The copy commands above work on their own.
 
 ### Why Codex and Antigravity need a manual copy
 
-For **Codex** and **Antigravity**, `npx skills add ... -g` prints `Done!` and exits 0 while writing
-to `~/.agents/skills/`, a directory neither agent reads. Re-verified on `skills@1.7.6`, the latest
-release, on 2026-11-06.
+For Codex and Antigravity, `npx skills add ... -g` prints `Done!` but writes to `~/.agents/skills/`,
+a folder neither agent reads. The copy commands above put the file where each agent looks.
+
+<details>
+<summary>Details of the upstream bug</summary>
+
+Re-verified on `skills@1.7.6`, the latest release, on 2026-11-06 (first seen on `skills@1.5.22`,
+2026-08-08).
 
 The root cause is
 [`isUniversalAgent()`](https://github.com/vercel-labs/skills/blob/main/src/installer.ts): agents
 whose *project* dir is `.agents/skills` get misclassified, and their `globalSkillsDir` is discarded.
-**13 agents are affected.**
+13 agents are affected.
 
 Tracked in [#1060](https://github.com/vercel-labs/skills/issues/1060) and
 [#1470](https://github.com/vercel-labs/skills/issues/1470). Two proposed fixes,
@@ -204,8 +215,10 @@ Tracked in [#1060](https://github.com/vercel-labs/skills/issues/1060) and
 [PR #2028](https://github.com/vercel-labs/skills/pull/2028), were closed without merging
 (checked 2026-11-06).
 
-Until a released CLI version fixes this, copy the file yourself using the per-agent instructions
-above. Each one is two lines and lands in the directory that agent actually reads.
+The `skills` CLI also only discovers files named `SKILL.md`, so repos that ship per-platform
+variants under other names are invisible to it.
+
+</details>
 
 ---
 
@@ -218,39 +231,21 @@ above. Each one is two lines and lands in the directory that agent actually read
 /skillmama find a .dwg parser for Node.js
 ```
 
+### What happens on your first run
+
+1. **It scans your project** to work out your stack. It only reads files and changes nothing.
+2. **It asks one question about constraints and waits** (self-hosted, open-source only, and so on).
+   Answer it, or reply `none`. If your request already states constraints, it skips this.
+3. **It searches, runs the security checks and scores the candidates.** Expect this to take a few
+   minutes.
+4. **You get the top 3**, each with its scores, a Security line, an install command and links.
+
 Without an agent, the [`skillmama` CLI](#packages) runs the deterministic checks:
 
 ```bash
 npx skillmama scan
 npx skillmama check lodash --version 4.17.15
 ```
-
----
-
-## AI Adapters
-
-One file, [skillmama/SKILL.md](skillmama/SKILL.md), runs on every platform. Only the install
-location differs.
-
-| AI System    | Global skill directory              | `npx skills add -g` | `skill-land` |
-| ------------ | ----------------------------------- | ------------------- | ----------------- |
-| Claude Code  | `~/.claude/skills/skillmama/`       | ✅ correct           | ✅                 |
-| OpenAI Codex | `~/.codex/skills/skillmama/`        | ❌ writes to `~/.agents/skills/` | ✅     |
-| Antigravity  | `~/.gemini/config/skills/skillmama/`| ❌ writes to `~/.agents/skills/` | ✅     |
-| Claude.ai    | n/a, upload only                    | n/a                 | n/a               |
-| OpenCode     | `~/.config/opencode/skills/skillmama/` (also reads `~/.claude/skills/`) | not tested | not tested |
-
-Project-scoped installs go in `.claude/skills/` for Claude Code, `.agents/skills/` for Codex
-and Antigravity, and `.opencode/skills/` for OpenCode.
-
-Notes:
-
-- The ❌ rows are the [upstream bug](#why-codex-and-antigravity-need-a-manual-copy), not a problem
-  with this skill. Verified against `skills@1.5.22` on 2026-08-08; re-verified on `skills@1.7.6` on
-  2026-11-06 — still unfixed.
-- The `skills` CLI only discovers files named `SKILL.md`. Repos that ship per-platform variants
-  under other names are invisible to it.
-- Claude.ai is not CLI-installable. Zip the `skillmama/` folder and upload via Customize → Skills.
 
 ---
 
@@ -348,7 +343,7 @@ Sources linked from the diagram: [Smithery](https://smithery.ai) for MCP servers
 
 <p align="center"><img src="assets/output-format.png" alt="SKILLmama output format, top to bottom: a header with capability, stack and sources; a scoring table; ranked cards for #1 to #3 with four factor scores, a Security line, a pinned install command and links; an Also Considered table; optional MCP and companion skill sections; and three next steps" width="800"/></p>
 
-Security findings from the internal gate surface inline on each candidate's `Security:` line — there is no separate gate section in the output.
+Security findings from the internal gate surface inline on each candidate's `Security:` line. There is no separate gate section in the output.
 
 Every Popularity, Maintenance, and Security value links to the page it was read from, so you can check any number yourself. A value that can't be linked is reported as `N/A (unverified)`, with whether the source was unavailable or the check wasn't run.
 
@@ -367,7 +362,7 @@ have drifted by the time you read this.
 find me a vector database for my FastAPI + Python project
 ```
 
-**Step 1 — Architecture Scan**
+**Step 1: Architecture Scan**
 
 ```
 ✓ pyproject.toml      → Python 3.11, FastAPI, SQLAlchemy, psycopg, openai
@@ -377,7 +372,7 @@ find me a vector database for my FastAPI + Python project
 
 Detected stack: `Python / FastAPI / PostgreSQL / Docker / OpenAI`
 
-**Step 2 — Confirm Constraints** (Phase 1.5 — no constraints were stated, so SKILLmama asks one informed question and stops)
+**Step 2: Confirm Constraints** (Phase 1.5: no constraints were stated, so SKILLmama asks one informed question and stops)
 
 ```
 SKILLmama: I see you're on Python / FastAPI / PostgreSQL / Docker / OpenAI.
@@ -387,7 +382,7 @@ free tier, must integrate with PostgreSQL). Reply "none" to search with no filte
 User: containerizable, Python client, must stay open-source
 ```
 
-**Step 3 — Capability Detection**
+**Step 3: Capability Detection**
 
 ```
 CAPABILITY : vector database for RAG / semantic search
@@ -395,7 +390,7 @@ STACK      : Python / FastAPI / PostgreSQL / Docker / OpenAI
 CONSTRAINTS: containerizable, Python client, open-source
 ```
 
-**Step 4 — 4-Tier Search**
+**Step 4: 4-Tier Search**
 
 ```
 Tier 1 GitHub    → milvus-io/milvus (46.7k★), qdrant/qdrant (35.6k★), chroma-core/chroma (29.7k★),
@@ -407,7 +402,7 @@ Tier 4 Templates → danny-avila/rag_api (FastAPI + pgvector), vstorm-co/full-st
 Skills (3.6)     → qdrant/skills, timescale/pg-aiguide (pgvector-semantic-search), zilliztech/milvus-skill
 ```
 
-**Step 5 — Output**
+**Step 5: Output**
 
 Qdrant ranks #1 (9.45), Weaviate #2 (8.75) and pgvector #3 (7.95). Chroma is blocked on a
 CRITICAL advisory with no fixed version.
@@ -510,7 +505,7 @@ Next Steps:
 - Not a chatbot
 - Not a package manager
 
-SKILLmama is a **capability oracle**: it tells you what to use and why, with evidence.
+SKILLmama tells you what to use and why, with evidence you can check.
 
 ---
 
@@ -519,7 +514,7 @@ SKILLmama is a **capability oracle**: it tells you what to use and why, with evi
 ```
 SKILLmama/
 ├── skillmama/
-│   └── SKILL.md               # the skill — one file, runs on every platform
+│   └── SKILL.md               # the skill: one file, runs on every platform
 ├── .claude/
 │   └── skills/skillmama/
 │       └── SKILL.md           # symlink → ../../../skillmama/SKILL.md
@@ -579,7 +574,7 @@ There is one package. `packages/core` is a folder name, not a second identity:
 it carries the `skillmama` bin and the programmatic API in a single publishable
 unit, so nothing has to explain a `core`/`cli` split to a user who just wants
 the command. `src/cli/` holds the binary, and `package.json`'s `exports` maps
-`.` only — the detector and parser registries, the query builders, the hit
+`.` only. The detector and parser registries, the query builders, the hit
 normalizers, and the HTTP payload normalizers stay internal and cannot be
 deep-imported. The supported surface is exactly what `src/index.ts` names, and
 `test/index.test.js` fails if that list drifts in either direction.
@@ -587,8 +582,8 @@ deep-imported. The supported surface is exactly what `src/index.ts` names, and
 ### What the CLI does
 
 The CLI is the package's real consumer: `scan` runs `analyzeProject()`, and
-`check` runs the live-data half of the pipeline — OSV advisories, npm publisher
-continuity, and the Popularity/Maintenance band lookups — against a published
+`check` runs the live-data half of the pipeline (OSV advisories, npm publisher
+continuity, and the Popularity/Maintenance band lookups) against a published
 package. It has no LLM, so it cannot produce Phase 3.5's content findings, and
 it says so above the verdict rather than letting a PASS read as "safe".
 
@@ -597,19 +592,19 @@ it says so above the verdict rather than letting a PASS read as "safe".
 <details>
 <summary><b>Show what each function does</b></summary>
 
-- **`analyzeProject()`** — structured project scan. Parses seven dependency manifests
+- **`analyzeProject()`**: structured project scan. Parses seven dependency manifests
   and five deployment configs from a directory's top level. Sorted, deduplicated,
   fixture-pinned output.
-- **`scoreCandidate()`** — the 40/30/15/15 arithmetic, with `"N/A"` factors excluded
+- **`scoreCandidate()`**: the 40/30/15/15 arithmetic, with `"N/A"` factors excluded
   and the surviving weights renormalized rather than silently deflating the total.
-- **`gatherSecurityEvidence()`** — Phase 3.5 Stage 1: the OSV.dev advisory query and
+- **`gatherSecurityEvidence()`**: Phase 3.5 Stage 1: the OSV.dev advisory query and
   the npm publisher-continuity check. Evidence only; no verdict.
-- **`resolveSecurityVerdict()` / `verifyCandidate()`** — Phase 3.5 Stage 2's decision
+- **`resolveSecurityVerdict()` / `verifyCandidate()`**: Phase 3.5 Stage 2's decision
   table: OSV CRITICAL/HIGH with no fix blocks, with a fix warns, MODERATE/LOW warn,
   a recent publisher handoff warns, an unreachable check floors the verdict at WARN
   ("never read as passed") while an unsupported ecosystem is reported without changing it, DISCARD-weight findings block outright over WARN/FLAG,
   and FLAG rules surface independently as `sqpFlags`.
-- **`gatherFactorEvidence()` / `mapPopularityBand()` / `mapMaintenanceBand()`** —
+- **`gatherFactorEvidence()` / `mapPopularityBand()` / `mapMaintenanceBand()`**:
   Phase 4's two live-data factors, split like Phase 3.5: one GitHub request for
   stars and last-push date plus one request for weekly downloads (npm, or
   pypistats.org for PyPI), then
@@ -617,18 +612,18 @@ it says so above the verdict rather than letting a PASS read as "safe".
   than becoming a low score, and one thing gets reported instead of guessed:
   the Maintenance 10 band also requires "active releases", which a push date
   cannot establish. Picking a point inside a band stays judgment.
-- **`normalizeSearchHits()`** — Phase 3 Stage C: TierResult[] → deduplicated
+- **`normalizeSearchHits()`**: Phase 3 Stage C: TierResult[] → deduplicated
   `Candidate[]` with tier provenance. Names are extracted structurally from
   GitHub/npm/PyPI URL shapes (title as fallback), duplicates resolve to the
   earlier tier deterministically.
-- **`discoverCapabilities()`** — Phases 2-5 composed. Owns the sequencing rules
+- **`discoverCapabilities()`**: Phases 2-5 composed. Owns the sequencing rules
   SKILL.md states as prohibitions: ALREADY PRESENT candidates are dropped before
   scoring, BLOCKED ones never rank (but are still returned), the required
   companion search cannot be skipped by accident, and ranking is total and
   reproducible. Its strongest guarantee is that an injected judge may pick a
-  point *inside* a verified band and nothing else — Popularity 10 on evidence
+  point *inside* a verified band and nothing else: Popularity 10 on evidence
   that says 7-9 throws rather than scores.
-- **`findCandidates()` / `findCompanionSkills()`** — the two tool-backed phases,
+- **`findCandidates()` / `findCompanionSkills()`**: the two tool-backed phases,
   fully orchestrated: SKILL.md's tier recipes and the four fixed companion
   searches are mechanically filled templates, every tier/source is structurally
   guaranteed to run in canonical order, normalization goes through the tested
@@ -647,7 +642,7 @@ Two guards keep `packages/` honest about SKILL.md:
   byte-identical to its `.claude/skills/` install copy. Copy drift caused two past
   bugs, so the invariant is checked mechanically instead of in review.
 - `packages/core/test/skill-conformance.test.js` parses SKILL.md at test time and
-  asserts the code agrees with what it says — the weights, both band tables, the
+  asserts the code agrees with what it says: the weights, both band tables, the
   literal bot-publisher list, the tier headings and query recipes, and the four
   fixed companion searches. Mutation-tested against ten separate SKILL.md edits.
   SKILL.md stays the source of truth; a failure means the code needs updating.
@@ -674,11 +669,30 @@ Inspired by [Philipp Schmid](https://github.com/philschmid)'s (Google DeepMind) 
 
 ---
 
+## Build-in-public series
+
+Ten posts on Dev.to about how SKILLmama was built.
+
+| Part | Topic |
+| ---- | ----- |
+| [1](https://dev.to/magithar/stop-guessing-which-library-to-use-i-built-an-ai-capability-discovery-engine-3p7p) | Scoring formula, 5-tier search, end-to-end example |
+| [2](https://dev.to/magithar/a-high-score-means-nothing-if-the-tool-is-dangerous-so-i-added-a-security-gate-3hpc) | Security gate, SQP rules, companion skills |
+| [3](https://dev.to/magithar/i-got-tired-of-asking-what-am-i-missing-so-i-made-my-ai-ask-first-g8) | Project scanner, Flow B, gap analysis |
+| [4](https://dev.to/magithar/a-reader-pointed-out-my-ask-first-principle-only-covered-half-my-tool-so-i-fixed-it-345c) | Phase 1.5, constraint confirmation in Flow A |
+| [5](https://dev.to/magithar/the-bug-was-in-my-own-instructions-not-my-code-255p) | Tested my own install instructions, found they were wrong |
+| [6](https://dev.to/magithar/i-watched-a-talk-called-dont-ship-skills-without-evals-then-checked-if-mine-had-any-1k0e) | Eval harness, trigger-classification tests, bugs found by testing instead of assuming |
+| [7](https://dev.to/magithar/i-asked-the-same-question-with-and-without-my-own-skill-the-version-without-it-won-on-one-thing-5gjn) | Paired skill-on/skill-off ablation, the deployment persistence check it exposed, and the live CVE it later caught |
+| [8](https://dev.to/magithar/a-reader-asked-what-my-security-check-actually-verifies-the-honest-answer-sent-me-back-to-the-1fif) | Building the live OSV.dev and npm publisher-continuity checks, and the real CVE that proved them |
+| [9](https://dev.to/magithar/i-wrote-code-for-a-skill-thats-supposed-to-require-judgment-heres-where-i-drew-the-line-4j81) | The mechanical/judgment boundary, the conformance test, and the crates.io extension |
+| [10](https://dev.to/magithar/building-verifiable-security-checks-source-linked-scores-and-honest-verdicts-in-skillmama-511c) | Version and timestamp on every verdict, source links on every score, PyPI downloads, and the skills.sh audit fix |
+
+---
+
 ## Roadmap
 
 [`ROADMAP.md`](ROADMAP.md) tracks what is left, in priority order. `skillmama` is
 published to npm, and Codex and Antigravity have both been live-tested. The
-Compatibility and Simplicity factors stay outside the package deliberately — their bands are written in terms
+Compatibility and Simplicity factors stay outside the package deliberately: their bands are written in terms
 only a reader of the docs can assess.
 
 ---
