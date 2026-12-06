@@ -2,36 +2,40 @@
 <style>
 *{box-sizing:border-box}
 #root{position:relative;width:100%;height:100%;overflow:hidden;background:#121914;color:#f4f3ec;font-family:system-ui,sans-serif}
-header{position:absolute;left:38px;top:12px;color:#aee6be;font-size:19px;font-weight:700;letter-spacing:1px}
-video{position:absolute;left:0;top:135px;width:900px;height:585px;object-fit:cover;object-position:top}
-.caption{position:absolute;left:38px;top:42px;width:824px;pointer-events:none}
-h1{font-size:29px;line-height:1.15;letter-spacing:-.5px;margin:0 0 10px}
-p{font-size:19px;line-height:1.3;margin:0;color:#d1ded4}
-.end-card{position:absolute;inset:135px 0 0;background:#121914;padding:76px 70px}
-.end-card h2{font-size:39px;line-height:1.15;margin:0 0 34px;max-width:740px}
-.end-card p{font-size:25px;line-height:1.5;margin:0 0 18px}
-.end-card strong{color:#aee6be}
-.end-card .link{font-size:23px;margin-top:38px;color:#aee6be}
-.example{position:absolute;right:38px;top:12px;font-size:19px;color:#d1ded4}
-.cli-card pre{margin:0 0 30px;padding:24px;background:#0c110e;border-left:4px solid #aee6be;font-family:monospace;font-size:29px;line-height:1.7;color:#f4f3ec}
-.cli-card .note{font-size:22px}
+header{position:absolute;left:192px;top:48px;color:#aee6be;font-size:38px;font-weight:750;letter-spacing:1px}
+.example{position:absolute;right:192px;top:52px;font-size:38px;color:#d1ded4}
+.caption{position:absolute;left:192px;top:108px;width:1536px;pointer-events:none}
+h1{font-size:64px;line-height:1.15;letter-spacing:-.8px;margin:0 0 8px}
+p{font-size:38px;line-height:1.35;margin:0;color:#d1ded4}
+video{position:absolute;left:192px;top:250px;width:1536px;height:1138px;object-fit:contain;background:#171716;border:1px solid #314638;border-radius:8px}
+.hero{position:absolute;left:192px;top:290px;width:1536px}
+.eyebrow{font-size:38px;letter-spacing:2px;color:#aee6be;margin-bottom:28px}
+h2{font-size:85px;line-height:1.05;letter-spacing:-2px;max-width:1440px;margin:0 0 34px}
+.hero p{font-size:38px;max-width:1400px}
+.install{position:absolute;left:192px;top:292px;width:1536px}
+.install h2{font-size:57px;line-height:1.1;letter-spacing:-1px;margin:0 0 36px}
+pre{margin:0 0 32px;padding:30px 34px;background:#0c110e;border-left:5px solid #aee6be;font-family:monospace;font-size:38px;line-height:1.6;color:#f4f3ec;white-space:pre-wrap}
+.install p{font-size:38px;margin:0 0 24px;max-width:1420px}
+.link{position:absolute;left:192px;bottom:60px;color:#aee6be;font-size:38px}
 </style>
-<div id="root" data-composition-id="demo">
-  <header>SKILLmama</header>
-  <span id="demo-example" class="clip example" data-start="0" data-duration="20" data-track-index="3" data-track-kind="graphics">Recorded example</span>
-  <video id="demo-recording" class="clip" src="assets/edited-recording.mp4" data-start="0" data-duration="20" data-track-index="0" data-track-kind="video" muted playsinline></video>
-  <section id="demo-select" class="clip caption" data-start="0" data-duration="2.5" data-track-index="1" data-track-kind="captions"><h1>Start with the skill.</h1><p>Type / and select SKILLmama in Antigravity.</p></section>
-  <section id="demo-request" class="clip caption" data-start="2.5" data-duration="3" data-track-index="1" data-track-kind="captions"><h1>Tell it what you need.</h1><p>“Find me the best vector database for a Python project.”</p></section>
-  <section id="demo-constraints" class="clip caption" data-start="5.5" data-duration="3" data-track-index="1" data-track-kind="captions"><h1>Set your constraints.</h1><p>This run replies “none” to search broadly.</p></section>
-  <section id="demo-search" class="clip caption" data-start="8.5" data-duration="3" data-track-index="1" data-track-kind="captions"><h1>Search the ecosystem.</h1><p>Find candidates across repositories, MCP servers and packages.</p></section>
-  <section id="demo-ranking" class="clip caption" data-start="11.5" data-duration="4" data-track-index="1" data-track-kind="captions"><h1>See how the candidates compare.</h1><p>Scores weigh compatibility, popularity, maintenance and simplicity.</p></section>
-  <section id="demo-result" class="clip caption" data-start="15.5" data-duration="4.5" data-track-index="1" data-track-kind="captions"><h1>Trade-offs, sources and install commands.</h1><p>Recorded results · scores and security findings can change.</p></section>
-  <section id="demo-start" class="clip caption" data-start="20" data-duration="4" data-track-index="1" data-track-kind="captions"><h1>Try it in your project.</h1><p>Follow the install steps in the README.</p></section>
-  <section id="demo-end" class="clip end-card" data-start="20" data-duration="4" data-track-index="2" data-track-kind="graphics" data-hold><h2>Find the right tool for your project.</h2><p><strong>1.</strong> Install SKILLmama for your agent.</p><p><strong>2.</strong> Select the skill. Ask your question.</p><p class="link">github.com/Magithar/SKILLmama</p></section>
-  <section id="demo-cli-caption" class="clip caption" data-start="24" data-duration="6" data-track-index="1" data-track-kind="captions"><h1>Prefer the terminal?</h1><p>Scan your stack or check a package. Requires Node.js 20+.</p></section>
-  <section id="demo-cli" class="clip end-card cli-card" data-start="24" data-duration="6" data-track-index="2" data-track-kind="graphics" data-hold><h2>Install the CLI with npm.</h2><pre>npm install -g skillmama
-skillmama scan .</pre><p class="note">For ranked recommendations, use the agent skill.</p><p class="link">github.com/Magithar/SKILLmama</p></section>
-</div>
-<script src="assets/gsap.min.js"></script>
-<script>const tl=gsap.timeline({paused:true});window.__timelines['demo']=tl;</script>
+<div id="root" data-composition-id="demo"><header>SKILLmama</header><section id="intro" class="clip hero" data-start="0" data-duration="4" data-track-index="2" data-track-kind="graphics" data-hold><div class="eyebrow">LIBRARIES · SDKS · TOOLS</div><h2>Which tool should I use?</h2><p>Follow one real decision, from project scan to next steps.</p></section><span id="example" class="clip example" data-start="4" data-duration="96" data-track-index="3" data-track-kind="graphics">Recorded run · Claude Code</span><video id="recording" class="clip" src="assets/claude-code-edited.mp4" data-start="4" data-duration="96" data-track-index="0" muted playsinline></video>
+<section id="ask" class="clip caption" data-start="4" data-duration="6" data-track-index="1" data-track-kind="captions"><h1>1. Start with your actual question.</h1><p>This run asks how to cache GitHub and npm API responses.</p></section>
+<section id="scan" class="clip caption" data-start="10" data-duration="8" data-track-index="1" data-track-kind="captions"><h1>It reads the project before searching.</h1><p>TypeScript, Node 20, the fetch hook, and the existing API calls.</p></section>
+<section id="constraints" class="clip caption" data-start="18" data-duration="8" data-track-index="1" data-track-kind="captions"><h1>2. Confirm the constraints.</h1><p>The reply is exact: “disk only, must support ETags.”</p></section>
+<section id="research" class="clip caption" data-start="26" data-duration="6" data-track-index="1" data-track-kind="captions"><h1>The search includes security evidence.</h1><p>The run checks OSV advisories and publisher history.</p></section>
+<section id="evidence" class="clip caption" data-start="32" data-duration="6" data-track-index="1" data-track-kind="captions"><h1>The result keeps its stack and sources.</h1><p>See what was searched and what the recorded checks found.</p></section>
+<section id="compare" class="clip caption" data-start="38" data-duration="8" data-track-index="1" data-track-kind="captions" data-hold><h1>3. Compare the full shortlist.</h1><p>Scores are one part of the decision, not the whole answer.</p></section>
+<section id="decision" class="clip caption" data-start="46" data-duration="10" data-track-index="1" data-track-kind="captions" data-hold><h1>The Node version changes the winner.</h1><p>This run favors make-fetch-happen for Node 20; undici if the floor rises.</p></section>
+<section id="recommendation" class="clip caption" data-start="56" data-duration="10" data-track-index="1" data-track-kind="captions" data-hold><h1>Read the first recommendation in context.</h1><p>Fit, caveats, sources, checked version, and install command.</p></section>
+<section id="second" class="clip caption" data-start="66" data-duration="8" data-track-index="1" data-track-kind="captions" data-hold><h1>The second option has different work attached.</h1><p>http-cache-semantics needs a disk store you build yourself.</p></section>
+<section id="third" class="clip caption" data-start="74" data-duration="8" data-track-index="1" data-track-kind="captions" data-hold><h1>The third option has a runtime requirement.</h1><p>The recorded undici setup needs a newer Node floor and private caching.</p></section>
+<section id="considered" class="clip caption" data-start="82" data-duration="8" data-track-index="1" data-track-kind="captions" data-hold><h1>See why other options were set aside.</h1><p>The run also explains the MCP and companion-skill choices.</p></section>
+<section id="next" class="clip caption" data-start="90" data-duration="10" data-track-index="1" data-track-kind="captions" data-hold><h1>Finish with the next steps and limits.</h1><p>How to integrate it, when ETags help, and why OSV stays uncached.</p></section>
+<section id="agent-caption" class="clip caption" data-start="100" data-duration="8" data-track-index="1" data-track-kind="captions"><h1>Try the agent skill.</h1><p>For recommendations like the demo.</p></section>
+<section id="agent-install" class="clip install" data-start="100" data-duration="8" data-track-index="2" data-track-kind="graphics" data-hold><h2>Install for Claude Code.</h2><pre>npx skills add Magithar/SKILLmama -a claude-code -g</pre><p>Open your project. Type /skillmama and ask your question.</p><p>Codex, Antigravity and Claude.ai: see the README for install steps.</p></section>
+<section id="cli-caption" class="clip caption" data-start="108" data-duration="8" data-track-index="1" data-track-kind="captions"><h1>Prefer terminal checks?</h1><p>The optional npm CLI scans projects and checks packages.</p></section>
+<section id="cli-install" class="clip install" data-start="108" data-duration="8" data-track-index="2" data-track-kind="graphics" data-hold><h2>Install once. Scan your project.</h2><pre>npm install -g skillmama
+skillmama scan .</pre><p>Requires Node.js 20+. For ranked recommendations, use the agent skill.</p></section>
+<div id="start-link" class="clip link" data-start="100" data-duration="16" data-track-index="3" data-track-kind="graphics">github.com/Magithar/SKILLmama</div>
+</div><script src="assets/gsap.min.js"></script><script>const tl=gsap.timeline({paused:true});window.__timelines["demo"]=tl;</script>
 </template>

@@ -1,41 +1,52 @@
-# SKILLmama demo
+# Context-preserving walkthrough — recording 2
 
-A 30-second edit of the existing 35-second Antigravity recording,
-`../skillmama-antigravity-demo.gif`. All app actions and results come from
-that recording. Crops enlarge the active conversation and exclude the baked-in
-yellow watermark. A green-and-white caption band and ending provide context.
-The recording is historical; its scores and security verdicts are examples.
+The 42-second cut removed important context. This replacement is 1:56 and
+shows every meaningful stage of the decision. It uses recording 2 only.
 
-| Output time | Source time | Caption / treatment |
+| Output | Source | Context retained |
 | --- | --- | --- |
-| 0–2.5s | 0.2–2.7s | Start with the skill. Focus on the picker. |
-| 2.5–5.5s | 3–6s | Tell it what you need. Focus on the request. |
-| 5.5–7s | Frame at 7s | Set your constraints. Hold the real question. |
-| 7–8.5s | 9–10.5s | Show the reply, `none`. |
-| 8.5–11.5s | 14–17s | Search the ecosystem. Keep three seconds of searches. |
-| 11.5–15.5s | Frame at 29s | See how the candidates compare. Hold the real table for four seconds. |
-| 15.5–20s | 30–34.5s | Trade-offs, sources and install commands. Show the recommendations. |
-| 20–24s | New agent card | Install for your agent, then select the skill and ask a question. |
-| 24–30s | New CLI card | Show `npm install -g skillmama`, then `skillmama scan .`; distinguish CLI checks from agent recommendations. |
+| 0–4s | Title | Follow one complete decision. |
+| 4–10s | 8–14s moving | The original caching question and initial plan. |
+| 10–18s | 22–30s moving | Project scan: TypeScript, Node 20, existing fetch hook and API calls. |
+| 18–26s | 36–44s moving | The constraint question and exact reply: disk only, ETags. |
+| 26–32s | 139–145s moving | Candidate shortlist and security-check progress. |
+| 32–38s | 164–170s moving | Recorded checks completed, stack and source tiers. |
+| 38–46s | Frame at 170s | Full five-candidate comparison. |
+| 46–56s | Frame at 175s | Why the Node version changes the preferred option. |
+| 56–66s | Frame at 175s, lower framing | First recommendation with caveats, versioned checks, sources and install. |
+| 66–74s | Frame at 180s | Second recommendation: own disk-store implementation. |
+| 74–82s | Frame at 185s | Third recommendation: Node-version and private-cache requirements. |
+| 82–90s | Frame at 190s | Other candidates, MCP fit and companion-skill caveats. |
+| 90–100s | Frame at 195s | Integration steps, GitHub ETag qualification, uncached OSV check, final choice. |
+| 100–108s | Instructions | Install the agent skill and invoke it. |
+| 108–116s | Instructions | Install the npm CLI; distinguish scans from recommendations. |
 
-Kept moving segments play at their original speed. The question and table are
-explicit freeze frames, not recreated or altered results. The output is silent,
-as was the original GIF.
+Frames after 38 seconds are explicitly held for reading. Results and caveats
+are the recording's statements, not fresh package advice. The original MOV
+is linked from the README so the complete unedited run is also available.
+
+## Framing
+
+The source is 3024 × 1964. Native crops are now 1700 × 1260, reduced to
+1536 × 1138: 52% more source height than the rejected 830-pixel crop.
+A 1920 × 1440 canvas preserves these taller blocks without enlarging pixels.
+Each important paragraph appears completely in at least one shot. Adjacent
+shots retain overlaps so a viewer can connect the table, reasoning and results.
+The environment sidebar is excluded, but substantive conversation is retained.
 
 ## Rebuild
 
 Requires FFmpeg, Node and HyperFrames 0.10.10. From the repository root:
 
 ```sh
-ffmpeg -y -i assets/skillmama-antigravity-demo.gif -vf 'pad=900:586:0:0:color=black' -fps_mode vfr -an -c:v libx264 -crf 12 -pix_fmt yuv420p -movflags +faststart assets/demo/assets/original-derived.mp4
 node assets/demo/build.mjs
 cd assets/demo
 npx hyperframes@0.10.10 check
-npx hyperframes@0.10.10 render --quality delivery --fps 30 --output ../skillmama-antigravity-demo.mp4
-ffmpeg -y -ss 13 -i ../skillmama-antigravity-demo.mp4 -frames:v 1 ../skillmama-demo-poster.jpg
-ffmpeg -y -i ../skillmama-antigravity-demo.mp4 -filter_complex 'fps=10,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle' -loop 0 ../skillmama-demo.gif
+npx hyperframes@0.10.10 render --quality delivery --fps 30 --output ../skillmama-demo.mp4
+ffmpeg -y -ss 42 -i ../skillmama-demo.mp4 -frames:v 1 ../skillmama-demo-poster.jpg
+ffmpeg -y -i ../skillmama-demo.mp4 -filter_complex 'fps=10,scale=1280:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle' -loop 0 ../skillmama-demo.gif
 ```
 
-`build.mjs` performs the documented cuts, crops and holds.
-`index.html` mounts the editable scene in `compositions/demo.html`.
-The original GIF remains available as the source; `source.json` records its hash.
+`shots.json` is the audit of source times, durations and framing. `build.mjs`
+uses exact frame counts and records provenance in `source.json`. Moving ranges
+are never sped up; waiting is cut. Held source frames are in `assets/holds/`.

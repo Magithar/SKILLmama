@@ -1,7 +1,7 @@
 {
   "name": "skillmama",
   "version": "1.14.0",
-  "description": "AI-Native Capability Discovery Engine. Finds, scores and ranks the best libraries, SDKs and tools for your stack using a 4-tier search plus a companion-skills pass and a deterministic ranking formula (Compatibility 40% / Popularity 30% / Maintenance 15% / Simplicity 15%).",
+  "description": "Finds, security-checks and ranks libraries, SDKs, MCP servers and tools for the user's stack, or scans a project for missing capabilities. Use when the user asks which library or tool to use for something (\"what should I use for auth / queues / a vector DB\", \"best X for my stack\", \"recommend something for X\"), asks what their project is missing, or types /skillmama. Do not use for how-to, debugging, code review, or help with a tool the user has already chosen.",
   "author": { "name": "Magithar", "url": "https://github.com/Magithar" },
   "homepage": "https://github.com/Magithar/SKILLmama",
   "repository": "https://github.com/Magithar/SKILLmama",
