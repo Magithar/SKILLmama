@@ -14,10 +14,6 @@
 </p>
 
 <p align="center">
-  <a href="https://magithar.com/skillmama"><b>magithar.com/skillmama</b></a>
-</p>
-
-<p align="center">
   <code>npx skills add Magithar/SKILLmama -a claude-code -g</code><br/>
   then type <code>/skillmama</code> in Claude Code
 </p>
