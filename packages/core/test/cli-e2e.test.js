@@ -163,3 +163,34 @@ test("help documents check and its exit codes", () => {
   assert.match(stdout, /3 {2}completed; verdict BLOCKED/);
   assert.match(stdout, /not that the package is safe/);
 });
+
+test("--version and -v print the package version", () => {
+  const { version } = JSON.parse(readFileSync(join(dirname(CLI), "../../package.json"), "utf8"));
+  for (const flag of ["--version", "-v"]) {
+    const { status, stdout } = run([flag]);
+    assert.equal(status, 0);
+    assert.equal(stdout, `${version}\n`);
+  }
+});
+
+test("bad options are usage errors, not stack traces", () => {
+  for (const args of [["--nope"], ["check", "zod", "--version"]]) {
+    const { status, stderr } = run(args);
+    assert.equal(status, 2);
+    assert.match(stderr, /^skillmama: /);
+    assert.doesNotMatch(stderr, /node:internal/);
+  }
+});
+
+test("ecosystem names work in any case", () => {
+  const { status, stderr } = run(["check", "flask", "--ecosystem", "pypi"]);
+  assert.equal(status, 2);
+  assert.match(stderr, /--version is required for --ecosystem PyPI/);
+});
+
+test("check rejects an empty or conflicting version in the package name", () => {
+  assert.match(run(["check", "lodash@"]).stderr, /no version after the "@"/);
+  const { status, stderr } = run(["check", "lodash@1.0.0", "--version", "2.0.0"]);
+  assert.equal(status, 2);
+  assert.match(stderr, /two different versions given: 1\.0\.0 and 2\.0\.0/);
+});

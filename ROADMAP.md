@@ -6,8 +6,8 @@ the drift guard all pass.
 
 `skillmama/SKILL.md` is the shipped product and the source of truth.
 `packages/core` implements the deterministic parts of the same pipeline as the
-`skillmama` npm package, which has its own 0.x version. Nothing in `packages/`
-is used by the skill itself.
+`skillmama` npm package, which has its own 0.x version. The skill runs its
+`check` command on the finalists, and does the same checks by hand when it can't.
 
 What shipped, and when, is in [CHANGELOG.md](CHANGELOG.md). This file only
 tracks open work. Item numbers are stable, so closed items leave gaps.

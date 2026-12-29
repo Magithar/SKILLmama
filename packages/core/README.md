@@ -33,7 +33,9 @@ reading a package's docs and code, scoring Compatibility and Simplicity.
 package's numbers, tables, or query recipes drift from what it actually says.
 
 Published to npm as [`skillmama`](https://www.npmjs.com/package/skillmama),
-independently of the repo's own version; the skill does not call it.
+independently of the repo's own version. The skill runs `skillmama check --json`
+on its finalists, pinned to an exact version, and falls back to its own steps
+when the CLI can't run.
 
 `packages/core` is a folder name, not a second package identity. There is one
 publishable unit named `skillmama`: it owns the `skillmama` bin (`src/cli/`)
@@ -267,21 +269,24 @@ built binary against `fixtures/`.
 ```
 skillmama scan [dir]        Structured project scan (default: current directory)
 skillmama check <package>   Live-data checks against a published package
+                            (lodash and lodash@4.17.15 both work)
 skillmama stickers          Open the free SKILLmama stickers in your browser
 ```
 
 | Option | Effect |
 | --- | --- |
 | `--json` | machine-readable output |
-| `--ecosystem npm\|PyPI\|Go\|crates.io` | registry to check against (default `npm`) |
+| `--verbose` | `check`: add every advisory, score band and source |
+| `--ecosystem npm\|PyPI\|Go\|crates.io` | registry to check against, in any case (default `npm`) |
 | `--version <v>` | version to check; omit to query the registry's latest (npm only) |
 | `--repo <owner/name>` | GitHub repo to pull stars/last-push from; inferred from npm metadata when omitted |
 | `-h, --help` | show usage |
+| `-v, --version` | on its own, show skillmama's version |
 
 | Exit code | Meaning |
 | --- | --- |
 | `0` | completed, verdict PASS or WARN |
-| `1` | failed |
+| `1` | failed, or the package or version is not on the registry |
 | `2` | usage error |
 | `3` | completed, verdict BLOCKED |
 
@@ -298,46 +303,40 @@ Popularity/Maintenance band lookups against live registries, then applies
 Phase 3.5's decision table.
 
 ```
-$ skillmama check lodash --version 4.17.15
+$ skillmama check lodash@4.17.15
 
-lodash@4.17.15  (npm)
+lodash 4.17.15   DON'T USE THIS VERSION
+5 known security issues: 3 high, 2 moderate.
 
-Not checked:
-  ! Repository lodash/lodash was read from the npm metadata, not supplied.
-  ! Phase 3.5 content inspection did not run: no docs or code were read, so
-    guardrail-circumvention, exfiltration and SQP findings were not looked for.
-    A PASS below means the live-data checks found nothing, not that the package
-    is safe.
+Use instead:  npm install lodash@4.18.1
+              No known issues.
 
-Verdict  WARN
-
-  - OSV HIGH GHSA-35jh-r3h4-6jhm: Command Injection in lodash
-    (https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm) has a fixed version
-    available — recommend the fixed version
-  ...
-
-Popularity    10/10  (pick a point in this band)
-Maintenance   7-9/10  (pick a point in this band)
-  ...
-
-Sources:
-  osv                   ok          https://osv.dev/list?ecosystem=npm&q=lodash
-  publisher-continuity  ok          https://registry.npmjs.org/lodash
-  github-stars          ok          https://github.com/lodash/lodash
-  npm-downloads         ok          https://www.npmjs.com/package/lodash
-  github-last-commit    ok          https://github.com/lodash/lodash
+Usage:        190,552,547 downloads a week · 61,557 stars · last code push 2026-10-01
+Checked:      security advisories, publisher history
+Not checked:  the package's code
+More detail:  add --verbose
 ```
 
-Four things about that output are deliberate:
+`--verbose` adds every advisory, the score bands and a link to each source.
+`--json` carries the same data, with the verdict as `PASS`, `WARN` or `BLOCKED`.
 
-- **What did not run prints before the verdict.** This command has no LLM, so
+Six things about that output are deliberate:
+
+- **A release that doesn't exist gets no verdict.** OSV reports no advisories
+  for names it has never heard of, so `check` asks the registry first and exits
+  1 when the package or version isn't there. If the registry can't be reached,
+  the verdict is at most WARN.
+- **The replacement was checked too.** The newest release is only suggested when
+  OSV lists nothing against it. If it has issues of its own, or is the version
+  you asked about, the output says that instead.
+- **What was not checked is always listed.** This command has no LLM, so
   it cannot produce Phase 3.5's content findings — it passes an empty finding
-  list because nobody read the code. A reader who stops after the first screen
-  must not come away thinking a package was cleared when half the gate ran.
-- **The bands are ranges, not scores.** SKILL.md defines bands, and picking a
+  list because nobody read the code. That is why a clean result reads "no known
+  problems" and never "safe".
+- **The bands under `--verbose` are ranges, not scores.** SKILL.md defines bands, and picking a
   point inside one is judgment. The CLI hands you the band it verified.
 - **Substitutions are announced.** With no `--version`, npm's latest is queried
-  and the output says so, because SKILL.md is explicit that querying "latest"
+  and `--verbose` says so, because SKILL.md is explicit that querying "latest"
   instead of the version you intend to recommend is a trap. Outside npm, no
   version is guessed at all: `--version` is required.
 - **Every check names its source.** Each evidence record carries a

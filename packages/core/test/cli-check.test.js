@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveNpmDefaults, runCheck } from "../dist/cli/check.js";
-import { renderCheckJson, renderCheckText } from "../dist/cli/render.js";
+import {
+  lookUpRelease,
+  ReleaseNotFoundError,
+  resolveNpmDefaults,
+  runCheck,
+  splitPackageSpec,
+} from "../dist/cli/check.js";
+import { renderCheckJson, renderCheckSummary, renderCheckText } from "../dist/cli/render.js";
 
 const TODAY = "2026-08-24";
 
@@ -21,6 +27,7 @@ function stubFetch(routes) {
 const clean = {
   "https://api.osv.dev": { vulns: [] },
   "https://registry.npmjs.org": { versions: {}, time: {} },
+  "https://pypi.org": {},
   "https://api.github.com": {
     stargazers_count: 4_200,
     pushed_at: "2026-08-20T00:00:00Z",
@@ -196,4 +203,198 @@ test("resolveNpmDefaults reports what it found and nothing more", async () => {
     ),
     {}
   );
+});
+
+test("a package or version the registry doesn't have is an error, never a verdict", async () => {
+  // OSV answers "no advisories" for names it has never heard of.
+  for (const [ecosystem, registry] of [
+    ["npm", "https://registry.npmjs.org"],
+    ["PyPI", "https://pypi.org"],
+    ["crates.io", "https://crates.io"],
+    ["Go", "https://proxy.golang.org"],
+  ]) {
+    await assert.rejects(
+      runCheck(
+        { name: "made-up", ecosystem, version: "1.0.0" },
+        { fetchImpl: stubFetch({ ...clean, [registry]: null }), today: TODAY }
+      ),
+      (error) => error instanceof ReleaseNotFoundError && /made-up@1\.0\.0 was not found/.test(error.message),
+      ecosystem
+    );
+  }
+});
+
+test("a registry outage is not a missing package, and can't PASS", async () => {
+  const down = async (url, init) =>
+    String(url).startsWith("https://pypi.org")
+      ? { ok: false, status: 503, json: async () => ({}) }
+      : stubFetch(clean)(url, init);
+  const result = await runCheck(
+    { name: "flask", ecosystem: "PyPI", version: "2.0.0" },
+    { fetchImpl: down, today: TODAY }
+  );
+  assert.equal(result.security.verdict, "WARN");
+  assert.ok(result.security.notes.some((n) => n.includes("Could not confirm that flask@2.0.0 exists")));
+});
+
+test("an npm tag is resolved before OSV is asked about it", async () => {
+  let queried;
+  const fetchImpl = async (url, init) => {
+    if (String(url).startsWith("https://api.osv.dev")) queried = JSON.parse(init.body).version;
+    if (String(url) === "https://registry.npmjs.org/left-pad/latest") {
+      return { ok: true, status: 200, json: async () => ({ version: "1.3.0" }) };
+    }
+    return stubFetch(clean)(url, init);
+  };
+  const result = await runCheck({ ...target, version: "latest" }, { fetchImpl, today: TODAY });
+  assert.equal(queried, "1.3.0");
+  assert.equal(result.target.version, "1.3.0");
+  assert.ok(result.notRun.some((n) => n.includes('"latest" was resolved to 1.3.0')));
+});
+
+test("Go lookups escape capitals and add the v prefix", async () => {
+  let asked;
+  const fetchImpl = async (url) => {
+    asked = String(url);
+    return { ok: true, status: 200, json: async () => ({}) };
+  };
+  await lookUpRelease("github.com/BurntSushi/toml", "Go", "1.3.0", fetchImpl);
+  assert.equal(asked, "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.3.0.info");
+});
+
+test("package specs split on the version, not the scope", () => {
+  assert.deepEqual(splitPackageSpec("lodash"), { name: "lodash" });
+  assert.deepEqual(splitPackageSpec("lodash@4.17.15"), { name: "lodash", version: "4.17.15" });
+  assert.deepEqual(splitPackageSpec("@types/node"), { name: "@types/node" });
+  assert.deepEqual(splitPackageSpec("@types/node@22.0.0"), { name: "@types/node", version: "22.0.0" });
+});
+
+// ---------------------------------------------------------------------------
+// The short output: answer, fix, and what was not checked.
+// ---------------------------------------------------------------------------
+
+function advisory(id, severity, fixed) {
+  return {
+    id,
+    ...(severity ? { database_specific: { severity } } : {}),
+    affected: [{ ranges: [{ events: [{ introduced: "0" }, ...(fixed ? [{ fixed }] : [])] }] }],
+    summary: `summary of ${id}`,
+  };
+}
+
+/** OSV answers per version; npm's newest release is `latest`. */
+function registry({ vulns = {}, latest = "2.0.0", packument = { versions: {}, time: {} } }) {
+  return async (url, init) => {
+    const u = String(url);
+    const json = (payload) => ({ ok: true, status: 200, json: async () => payload });
+    if (u.startsWith("https://api.osv.dev")) {
+      return json({ vulns: vulns[JSON.parse(init.body).version] ?? [] });
+    }
+    if (u === "https://registry.npmjs.org/left-pad/latest") return json({ version: latest });
+    if (u === "https://registry.npmjs.org/left-pad") return json(packument);
+    return stubFetch(clean)(url, init);
+  };
+}
+
+const summarize = async (options, overrides = {}) =>
+  renderCheckSummary(
+    await runCheck({ ...target, ...overrides }, { fetchImpl: registry(options), today: TODAY })
+  );
+
+test("a clean package leads with the answer and never says safe", async () => {
+  const text = await summarize({});
+  assert.equal(text.split("\n")[0], "left-pad 1.3.0   NO KNOWN PROBLEMS");
+  assert.match(text, /Install: +npm install left-pad@1\.3\.0/);
+  assert.match(text, /55,000 downloads a week · 4,200 stars · last code push 2026-08-20/);
+  assert.match(text, /Not checked: +the package's code/);
+  assert.doesNotMatch(text, /\bsafe\b|Phase|SQP|packument|band/i);
+});
+
+test("a fixable problem names a replacement that was itself checked", async () => {
+  const text = await summarize({
+    vulns: { "1.3.0": [advisory("GHSA-a", "HIGH", "1.3.1"), advisory("GHSA-b", "LOW", "1.3.1")] },
+    latest: "1.4.0",
+  });
+  assert.match(text, /^left-pad 1\.3\.0   DON'T USE THIS VERSION\n2 known security issues: 1 high, 1 low\./);
+  assert.match(text, /Use instead: +npm install left-pad@1\.4\.0\n +No known issues\./);
+  assert.doesNotMatch(text, /big jump/);
+});
+
+test("a major version jump is flagged", async () => {
+  const text = await summarize({ vulns: { "1.3.0": [advisory("GHSA-a", "HIGH", "2.0.0")] } });
+  assert.match(text, /left-pad@2\.0\.0\n.*big jump/);
+});
+
+test("a newest version with its own issues is never recommended", async () => {
+  const text = await summarize({
+    vulns: {
+      "1.3.0": [advisory("GHSA-a", "HIGH", "2.0.0")],
+      "2.0.0": [advisory("GHSA-c", "MODERATE")],
+    },
+  });
+  assert.doesNotMatch(text, /Use instead/);
+  assert.match(text, /newest version, 2\.0\.0, also has 1 known security issue\./);
+});
+
+test("an unfixed critical in the newest version says don't install", async () => {
+  const text = await summarize({
+    vulns: { "1.3.0": [advisory("GHSA-a", "CRITICAL")] },
+    latest: "1.3.0",
+  });
+  assert.match(text, /^left-pad 1\.3\.0   DON'T INSTALL\n/);
+  assert.match(text, /already the newest version/);
+});
+
+test("an advisory with no severity can't PASS", async () => {
+  const options = { vulns: { "1.3.0": [advisory("GO-1")] } };
+  const result = await runCheck(target, { fetchImpl: registry(options), today: TODAY });
+  assert.equal(result.security.verdict, "WARN");
+  assert.ok(result.security.notes.some((n) => n.includes("GO-1")));
+  assert.match(renderCheckSummary(result), /HAS KNOWN ISSUES\n1 known security issue: 1 unrated\./);
+});
+
+test("reported malware is blocked, with no upgrade suggested", async () => {
+  const options = { vulns: { "1.3.0": [advisory("MAL-2026-1")] } };
+  const result = await runCheck(target, { fetchImpl: registry(options), today: TODAY });
+  assert.equal(result.security.verdict, "BLOCKED");
+  const text = renderCheckSummary(result);
+  assert.match(text, /DON'T INSTALL\nReported as malware\./);
+  assert.doesNotMatch(text, /Use instead/);
+});
+
+test("a recent publisher change is explained in words", async () => {
+  const text = await summarize({
+    packument: {
+      versions: { "1.0.0": { _npmUser: { name: "alice" } }, "1.3.0": { _npmUser: { name: "bob" } } },
+      time: { "1.0.0": "2025-01-01T00:00:00Z", "1.3.0": "2026-07-01T00:00:00Z" },
+    },
+  });
+  assert.match(text, /CHECK BEFORE INSTALLING\nNew publisher: alice handed over to bob on 2026-07-01/);
+});
+
+test("checks that got no answer are listed as not checked", async () => {
+  const result = await runCheck(target, {
+    fetchImpl: stubFetch({ ...clean, "https://api.osv.dev": null, "https://api.github.com": null }),
+    today: TODAY,
+  });
+  const text = renderCheckSummary(result);
+  assert.match(text, /COULDN'T FULLY CHECK/);
+  assert.match(text, /Not checked: .*security advisories \(OSV didn't answer\).*GitHub activity \(no answer\)/);
+});
+
+test("each ecosystem gets its own install command", async () => {
+  for (const [ecosystem, version, command] of [
+    ["PyPI", "1.0.0", "pip install x==1.0.0"],
+    ["crates.io", "1.0.0", "cargo add x@1.0.0"],
+    ["Go", "1.0.0", "go get x@v1.0.0"],
+  ]) {
+    const result = await runCheck(
+      { name: "x", ecosystem, version },
+      {
+        fetchImpl: stubFetch({ ...clean, "https://crates.io": { versions: [] }, "https://proxy.golang.org": {} }),
+        today: TODAY,
+      }
+    );
+    assert.ok(renderCheckSummary(result).includes(command), command);
+  }
 });

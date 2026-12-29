@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { companionSkillSources, mapMaintenanceBand, mapPopularityBand, scoreCandidate } from "../dist/index.js";
+import { runCheck } from "../dist/cli/check.js";
 import { buildCompanionQueries } from "../dist/mechanical/companions.js";
 import { buildTierQueries, searchTiers } from "../dist/mechanical/search.js";
 import { NPM_BOT_PUBLISHERS } from "../dist/mechanical/security.js";
@@ -459,4 +460,56 @@ test("buildCompanionQueries is byte-identical to SKILL.md's Phase 3.6 searches",
     recipes.map((recipe) => recipe.replace(/\[candidate_name\]/g, "pgvector")),
     'Phase 3.6\'s searches are fixed text — including the quotes in site:github.com "SKILL.md"'
   );
+});
+
+// ---------------------------------------------------------------------------
+// The CLI command SKILL.md tells agents to run.
+// ---------------------------------------------------------------------------
+
+test("SKILL.md's CLI command is pinned to a version that rejects made-up packages", () => {
+  const block = section(/### Run the checks with the skillmama CLI/, /\n### The two checks/);
+  const pin = /npx -y skillmama@(\d+)\.(\d+)\.(\d+) check /.exec(block);
+  assert.ok(pin, "the command must pin an exact version");
+  // Before 0.8.0, check gave made-up packages a PASS and had no checkedAt.
+  const [major, minor] = pin.slice(1).map(Number);
+  assert.ok(major > 0 || minor >= 8, `pinned to ${pin[0]}`);
+});
+
+test("every JSON field SKILL.md tells agents to read is in check's output", async () => {
+  const block = section(/### Run the checks with the skillmama CLI/, /\n### The two checks/);
+  const advisory = {
+    id: "GHSA-a",
+    database_specific: { severity: "HIGH" },
+    affected: [{ ranges: [{ events: [{ introduced: "0" }, { fixed: "2.0.0" }] }] }],
+  };
+  const fetchImpl = async (url, init) => {
+    const u = String(url);
+    let payload = { version: "2.0.0", versions: {}, time: {} };
+    if (u.includes("osv.dev")) {
+      payload = { vulns: JSON.parse(init.body).version === "1.0.0" ? [advisory] : [] };
+    } else if (u.endsWith("/1.0.0")) payload = { version: "1.0.0" };
+    return { ok: true, status: 200, json: async () => payload };
+  };
+  const result = JSON.parse(
+    JSON.stringify(
+      await runCheck({ name: "x", ecosystem: "npm", version: "1.0.0", npmPackage: "x" }, { fetchImpl })
+    )
+  );
+  const paths = [
+    "security.verdict",
+    "security.notes",
+    "security.evidence",
+    "target.version",
+    "checkedAt",
+    "newest",
+    "newest.version",
+    "popularity.evidence",
+    "maintenance.evidence",
+  ];
+  for (const path of paths) {
+    assert.ok(block.includes(`\`${path}\``), `SKILL.md no longer mentions ${path}`);
+    assert.notEqual(path.split(".").reduce((o, key) => o?.[key], result), undefined, path);
+  }
+  assert.equal(result.newest.status, "clean");
+  assert.equal(new Date(result.checkedAt).toISOString(), result.checkedAt);
 });

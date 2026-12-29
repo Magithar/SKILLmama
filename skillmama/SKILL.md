@@ -242,6 +242,32 @@ Search each tier in order. Collect candidates. Stop a tier early only if you alr
 
 Evaluate each library candidate. Run both checks below against live data. Do not answer them from search snippets or model recall.
 
+### Run the checks with the skillmama CLI (preferred)
+
+Once you know the finalists (every published package you are about to score), check each one with this project's own CLI. It runs Check 1 and Check 2 in one step, and also returns the stars, downloads and last-commit date that Phase 4 needs. Tell the user in one line that you are doing this, then run one plain command per finalist, in parallel if you can:
+
+```bash
+npx -y skillmama@0.8.0 check <pkg>@<version-you-would-recommend> --json
+```
+
+- Add `--ecosystem PyPI`, `--ecosystem crates.io` or `--ecosystem Go` for anything not on npm, and `--repo <owner/name>` whenever you know the GitHub repo.
+- Keep the version pin, and don't wrap the command in loops, pipes or variables. A plain command lets the user approve it once.
+
+Read the JSON like this:
+- `security.verdict` is the result of Check 1 and Check 2: `PASS`, `WARN` or `BLOCKED`. `security.notes` gives the reasons for the security_note, and `security.evidence` holds the source links.
+- `target.version` and `checkedAt` (UTC) are the version and time for the `Security:` line.
+- `newest` appears when the version has advisories. If its `status` is `clean`, recommend `newest.version` instead and check that version before reporting it.
+- `popularity.evidence` and `maintenance.evidence` are verified numbers for Phase 4. Use them instead of looking the same numbers up again.
+- Any record with `status: "unverified"` follows the unreachable and unsupported-ecosystem rules below.
+
+Exit code 3 means BLOCKED, and the JSON is still valid. If the command says the package "was not found", the name or version doesn't exist on that registry: correct it or drop the candidate, and never recommend it as it is.
+
+The CLI does not read docs or code, so you still apply the DISCARD, WARN and FLAG content rules below yourself.
+
+**Fallback.** If the CLI can't run (no shell or Node.js, permission declined, download failed, or no JSON came back), don't retry it. Run Check 1 and Check 2 by hand as written below. If those can't run either, report `N/A (unverified)`.
+
+### The two checks
+
 **Check 1 — Known advisories (OSV.dev, all ecosystems).**
 
 ```bash
@@ -393,7 +419,7 @@ Skip any candidate whose package name already appears in the Stack Profile's det
 Total Score = (Compatibility × 0.40) + (Popularity × 0.30) + (Maintenance × 0.15) + (Simplicity × 0.15)
 ```
 
-Each factor scored 1–10:
+Each factor scored 1–10. When Phase 3.5 ran the CLI, take the Popularity and Maintenance numbers from its JSON.
 
 **Compatibility (40%)** — fit to detected stack
 

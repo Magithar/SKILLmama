@@ -6,6 +6,33 @@ All notable changes to SKILLmama are documented here.
 
 ## [Unreleased]
 
+### Changed
+- **The skill checks its finalists with the `skillmama` CLI.** Phase 3.5 now runs
+  `npx -y skillmama@0.8.0 check <pkg>@<version> --json` instead of having the agent
+  write its own scripts, which could be blocked and leave every pick "unverified".
+  The hand-run OSV and publisher checks remain as the fallback. The JSON gains
+  `checkedAt`.
+- **`skillmama check` leads with the answer.** The first line is now a plain verdict
+  such as `DON'T USE THIS VERSION`, followed by what to install instead. The newest
+  release is only suggested after its own advisories have been checked, and a major
+  version jump is pointed out. What was not checked is still always listed. The
+  previous full report moved behind `--verbose`, and `--json` gains `newest`.
+
+### Fixed
+- **Advisories without a severity no longer `PASS`.** `check` ignored them, which
+  included OSV's `MAL-` malware reports. They are now at least `WARN`, and reported
+  malware is `BLOCKED`.
+- **`skillmama check` no longer passes packages that don't exist.** OSV reports no
+  advisories for names and versions it has never heard of, so a made-up PyPI package
+  or `zod@99.99.99` came back `PASS`. `check` now asks the registry first (npm, PyPI,
+  crates.io and Go) and exits 1 with "not found". If the registry can't be reached,
+  the verdict is at most `WARN`.
+- **`skillmama check lodash@4.17.15` works**, including scoped names and npm tags such
+  as `zod@latest`, which are resolved to a real version before checking.
+- **`skillmama --version` and `-v` print the version** instead of crashing. Other bad
+  options are now usage errors rather than stack traces.
+- **`--ecosystem` ignores case**, so `pypi` works.
+
 ---
 
 ## [1.14.0] - 2026-11-23

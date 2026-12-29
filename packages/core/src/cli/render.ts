@@ -1,5 +1,5 @@
 import type { BandOutcome, StackProfile } from "../index.js";
-import type { CheckResult } from "./check.js";
+import { advisoriesIn, isMalware, type CheckResult, type CheckTarget } from "./check.js";
 
 /**
  * Pure rendering of a StackProfile for terminal output. No I/O here —
@@ -67,9 +67,156 @@ export function renderProfileJson(profile: StackProfile): string {
 }
 
 /**
- * Rendering for `skillmama check`. Same posture as the profile renderer:
- * pure, no I/O. The ordering is fixed so identical input produces
- * byte-identical output.
+ * What `skillmama check` prints: the answer, what to do about it, and one line
+ * on what was not checked. Everything behind it is in renderCheckText().
+ *
+ * It never says "safe". Nobody read the code, so the best it can report is
+ * that nothing is known against the package.
+ */
+export function renderCheckSummary(
+  result: CheckResult,
+  paint: (verdict: string, text: string) => string = (_verdict, text) => text
+): string {
+  const { target, security, newest } = result;
+  const { verdict, evidence } = security;
+  const advisories = advisoriesIn(evidence);
+  const known = advisories ?? [];
+  const malware = known.some(isMalware);
+  const severe = known.some((a) => a.severity === "CRITICAL" || a.severity === "HIGH");
+  const handoff = evidence.flatMap((r) =>
+    r.source === "publisher-continuity" && r.status === "ok" && r.handoff ? [r.handoff] : []
+  )[0];
+
+  let headline: string;
+  if (verdict === "PASS") headline = "NO KNOWN PROBLEMS";
+  else if (malware || (verdict === "BLOCKED" && newest?.status !== "clean")) headline = "DON'T INSTALL";
+  else if (verdict === "BLOCKED" || severe) headline = "DON'T USE THIS VERSION";
+  else if (known.length > 0) headline = "HAS KNOWN ISSUES";
+  else if (handoff) headline = "CHECK BEFORE INSTALLING";
+  else headline = "COULDN'T FULLY CHECK";
+
+  const why: string[] = [];
+  if (malware) why.push("Reported as malware.");
+  if (known.length > 0) why.push(describeAdvisories(known));
+  if (handoff) {
+    why.push(
+      `New publisher: ${handoff.from} handed over to ${handoff.to} on ${handoff.date} (version ${handoff.version}).`
+    );
+  }
+
+  const todo: string[] = [];
+  if (malware) {
+    todo.push("If you already installed it, remove it and change any passwords or keys on that machine.");
+  } else if (known.length > 0) {
+    if (newest?.status === "clean") {
+      todo.push(`Use instead:  ${installCommand(target, newest.version)}`);
+      todo.push(
+        isBreakingJump(target.version, newest.version)
+          ? "              No known issues, but it's a big jump, so check for breaking changes."
+          : "              No known issues."
+      );
+    } else if (newest?.status === "same") {
+      todo.push("This is already the newest version, so there's no fixed release to move to.");
+    } else if (newest?.status === "affected") {
+      todo.push(
+        `The newest version, ${newest.version}, also has ${count(newest.advisories, "known security issue")}.`
+      );
+    } else {
+      todo.push("Couldn't confirm a version without known issues.");
+    }
+  } else if (verdict === "PASS") {
+    todo.push(`Install:      ${installCommand(target, target.version)}`);
+  }
+
+  const checked: string[] = [];
+  const notChecked = ["the package's code"];
+  (advisories ? checked : notChecked).push(
+    advisories ? "security advisories" : "security advisories (OSV didn't answer)"
+  );
+  const history = evidence.find((r) => r.source === "publisher-continuity");
+  if (history?.status === "ok") checked.push("publisher history");
+  else if (history?.status === "unverified") {
+    notChecked.push(
+      history.reason === "unsupported-ecosystem"
+        ? `publisher history (${target.ecosystem} doesn't publish it)`
+        : "publisher history (the registry didn't answer)"
+    );
+  }
+  for (const record of result.popularity.evidence) {
+    if (record.status === "ok" || record.reason === "no-npm-package") continue;
+    if (record.source !== "github-stars") notChecked.push("download count (no answer)");
+    else if (record.reason === "no-repo") notChecked.push("GitHub activity (add --repo owner/name)");
+    else notChecked.push("GitHub activity (no answer)");
+  }
+  if (result.releaseUnconfirmed) notChecked.push("whether this version exists");
+
+  const facts = renderFacts(result);
+  return [
+    [`${target.name} ${target.version}   ${paint(verdict, headline)}`, ...why].join("\n"),
+    todo.join("\n"),
+    [
+      ...(facts ? [`Usage:        ${facts}`] : []),
+      ...(checked.length > 0 ? [`Checked:      ${checked.join(", ")}`] : []),
+      `Not checked:  ${notChecked.join(", ")}`,
+    ].join("\n"),
+  ]
+    .filter((section) => section !== "")
+    .join("\n\n");
+}
+
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? "" : "s"}`;
+}
+
+/** "5 known security issues: 3 high, 2 moderate." */
+function describeAdvisories(advisories: { severity: string }[]): string {
+  const parts = ["CRITICAL", "HIGH", "MODERATE", "LOW", "UNKNOWN"].flatMap((severity) => {
+    const n = advisories.filter((a) => a.severity === severity).length;
+    return n > 0 ? [`${n} ${severity === "UNKNOWN" ? "unrated" : severity.toLowerCase()}`] : [];
+  });
+  return `${count(advisories.length, "known security issue")}: ${parts.join(", ")}.`;
+}
+
+function installCommand({ name, ecosystem }: CheckTarget, version: string): string {
+  switch (ecosystem) {
+    case "npm":
+      return `npm install ${name}@${version}`;
+    case "PyPI":
+      return `pip install ${name}==${version}`;
+    case "crates.io":
+      return `cargo add ${name}@${version}`;
+    case "Go":
+      return `go get ${name}@${version.startsWith("v") ? version : `v${version}`}`;
+  }
+}
+
+/** A new major version, or a new minor one while still on 0.x. */
+function isBreakingJump(from: string, to: string): boolean {
+  const parse = (v: string) => v.replace(/^v/, "").split(".").map((part) => parseInt(part, 10));
+  const [a, b] = [parse(from), parse(to)];
+  return a[0] !== b[0] || (a[0] === 0 && a[1] !== b[1]);
+}
+
+/** The numbers themselves, leaving out whatever could not be read. */
+function renderFacts({ popularity, maintenance }: CheckResult): string {
+  const facts: string[] = [];
+  for (const record of popularity.evidence) {
+    if (record.status !== "ok") continue;
+    if (record.source === "github-stars") facts.push(`${record.stars.toLocaleString("en-US")} stars`);
+    else facts.unshift(`${record.weeklyDownloads.toLocaleString("en-US")} downloads a week`);
+  }
+  for (const record of maintenance.evidence) {
+    if (record.status !== "ok") continue;
+    facts.push(`last code push ${record.lastCommitDate}`);
+    if (record.archived) facts.push("ARCHIVED, no longer maintained");
+  }
+  return facts.join(" · ");
+}
+
+/**
+ * The full report behind `skillmama check --verbose`. Same posture as the
+ * profile renderer: pure, no I/O. The ordering is fixed so identical input
+ * produces byte-identical output.
  *
  * One rule shapes the whole layout: what did NOT run is printed FIRST,
  * above the verdict. A reader who stops after the first screen must not

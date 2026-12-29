@@ -75,19 +75,19 @@ export function renderBanner(version: string, columns: number, palette: Palette)
 
 /**
  * Red, yellow, green. A green PASS still only means the live-data checks found
- * nothing, which is why check prints what it did not run above the verdict.
+ * nothing, which is why check always prints what it did not check.
  */
-export function paintVerdict(verdict: string, palette: Palette): string {
+export function paintVerdict(verdict: string, palette: Palette, text = verdict): string {
   if (verdict === "BLOCKED") {
-    return paint(palette.truecolor ? "38;2;239;83;80" : "38;5;203", verdict, palette);
+    return paint(palette.truecolor ? "38;2;239;83;80" : "38;5;203", text, palette);
   }
   if (verdict === "WARN") {
-    return paint(palette.truecolor ? "38;2;245;221;17" : "38;5;220", verdict, palette);
+    return paint(palette.truecolor ? "38;2;245;221;17" : "38;5;220", text, palette);
   }
   if (verdict === "PASS") {
-    return paint(palette.truecolor ? "38;2;89;195;120" : "38;5;78", verdict, palette);
+    return paint(palette.truecolor ? "38;2;89;195;120" : "38;5;78", text, palette);
   }
-  return verdict;
+  return text;
 }
 
 export function terminalPalette(): Palette {
