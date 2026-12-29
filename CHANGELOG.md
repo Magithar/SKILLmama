@@ -6,6 +6,16 @@ All notable changes to SKILLmama are documented here.
 
 ## [Unreleased]
 
+### Changed
+- **The skill answers with the decision and stops.** It gives the pick, why it fits,
+  whether it was checked, the pinned install command, and anything needed first.
+  Scores, sources, runners-up and blocked candidates follow when you ask "why".
+  The answer also says that the package's code was not reviewed.
+- **Settings you create yourself no longer lower a score.** A generated secret or the
+  app's own URL counted as a missing dependency in some runs and not in others, so the
+  same pick scored 9.5 or 8.3. Only something the project doesn't have, such as a
+  service it doesn't run, lowers Compatibility now.
+
 ---
 
 ## [1.15.0] - 2026-12-29

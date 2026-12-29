@@ -513,3 +513,25 @@ test("every JSON field SKILL.md tells agents to read is in check's output", asyn
   assert.equal(result.newest.status, "clean");
   assert.equal(new Date(result.checkedAt).toISOString(), result.checkedAt);
 });
+
+test("SKILL.md's answer is the pick, its check and the install, with scores kept for later", () => {
+  const answer = section(/### The answer\n/, /\n### The details, when the user asks "why"/);
+  const order = [
+    "**Use [Name](url).**",
+    "- **Checked:**",
+    "Code not reviewed.",
+    "- **Install:**",
+    'Say **"why"**',
+    "Then stop and wait.",
+  ].map((text) => {
+    const at = answer.indexOf(text);
+    assert.notEqual(at, -1, `the answer no longer contains ${text}`);
+    return at;
+  });
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.doesNotMatch(answer, /\| Candidate \|/, "the score table belongs in the details");
+  const details = section(/### The details, when the user asks "why"/, /\n## Rules/);
+  for (const heading of ["### Scores", "### Runners-up", "### Also Considered"]) {
+    assert.ok(details.includes(heading), heading);
+  }
+});
