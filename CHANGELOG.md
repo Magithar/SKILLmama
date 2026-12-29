@@ -6,6 +6,12 @@ All notable changes to SKILLmama are documented here.
 
 ## [Unreleased]
 
+---
+
+## [1.15.0] - 2026-12-29
+
+Shipped to npm as `skillmama@0.8.0`.
+
 ### Changed
 - **The skill checks its finalists with the `skillmama` CLI.** Phase 3.5 now runs
   `npx -y skillmama@0.8.0 check <pkg>@<version> --json` instead of having the agent
