@@ -1,6 +1,6 @@
 # Roadmap: what is left
 
-Status as of 2026-12-29: v1.16.0 is released, and `skillmama@0.8.0` is live on
+Status as of 2026-12-29: v1.16.1 is released, and `skillmama@0.8.1` is live on
 npm. Lint, typecheck, 258 tests, coverage thresholds, package validation and
 the drift guard all pass.
 

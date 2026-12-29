@@ -1,7 +1,7 @@
 {
   "name": "skillmama",
   "version": "0.8.0",
-  "description": "SKILLmama is a capability discovery system. SKILL.md is the agent-native implementation and the specification. The skillmama npm package provides a CLI (scan, check) and a programmatic runtime for the deterministic parts of that system. The shared deterministic rules are checked against SKILL.md by conformance tests.",
+  "description": "Check a package for known security issues and recent publisher changes before you install it. Works with npm, PyPI, Go and crates.io. The CLI behind the SKILLmama agent skill.",
   "keywords": [
     "capability-discovery",
     "library-selection",

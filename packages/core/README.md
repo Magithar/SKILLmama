@@ -1,21 +1,33 @@
 # skillmama
 
-Score a library, SDK, or tool the same way SKILLmama's agent skill does, from the terminal.
-
-Requires Node.js 20 or later. Install the CLI globally:
+Check a package for known security problems before you install it. No account, no setup.
 
 ```bash
-npm install -g skillmama
-skillmama scan .
-skillmama check lodash --version 4.17.15
+npx skillmama check lodash@4.17.15
 ```
 
-Or run without a global install:
-
-```bash
-npx skillmama scan .                             # what's already in this project
-npx skillmama check lodash --version 4.17.15     # live OSV + publisher-continuity + factor bands
 ```
+lodash 4.17.15   DON'T USE THIS VERSION
+5 known security issues: 3 high, 2 moderate.
+
+Use instead:  npm install lodash@4.18.1
+              No known issues.
+
+Usage:        190,552,547 downloads a week · 61,557 stars · last code push 2026-10-01
+Checked:      security advisories, publisher history
+Not checked:  the package's code
+More detail:  add --verbose
+```
+
+It works for npm, PyPI, Go and crates.io. Publisher history is only available for npm and crates.io.
+
+`npx skillmama scan .` lists the languages, frameworks and services a project already uses.
+
+Requires Node.js 20 or later. To install it globally, run `npm install -g skillmama`.
+
+**Want a recommendation, not just a check?** This package is the checking half of
+[SKILLmama](https://github.com/Magithar/SKILLmama), a skill for AI coding agents that reads your
+project, compares the options and gives you one pick with a reason.
 
 [![npm](https://img.shields.io/npm/v/skillmama)](https://www.npmjs.com/package/skillmama)
 [![npm downloads](https://img.shields.io/npm/dt/skillmama)](https://www.npmjs.com/package/skillmama)

@@ -6,7 +6,16 @@ All notable changes to SKILLmama are documented here.
 
 ## [Unreleased]
 
+---
+
+## [1.16.1] - 2026-12-29
+
+Shipped to npm as `skillmama@0.8.1`. Documentation only: the skill and the CLI behave
+the same, and the skill still runs `skillmama@0.8.0`.
+
 ### Changed
+- **The npm page starts with what the command does.** It opens with a real `check` result.
+  It used to say the CLI scores a library, which only the skill does.
 - **The 30-second overview shows what the skill does now.** It used to show Chroma passing
   the security check and a top 3 with example scores. It now shows Chroma blocked and one
   pick with the reason, from a real run on 2026-12-29.
