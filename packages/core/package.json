@@ -1,6 +1,6 @@
 {
   "name": "skillmama",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Check a package for known security issues and recent publisher changes before you install it. Works with npm, PyPI, Go and crates.io. The CLI behind the SKILLmama agent skill.",
   "keywords": [
     "capability-discovery",
