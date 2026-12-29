@@ -44,6 +44,9 @@ No npm release: the CLI is still `skillmama@0.8.0`.
 
 Shipped to npm as `skillmama@0.8.0`.
 
+### Added
+- **Install steps for OpenCode**, which also reads skills from Claude Code's folder.
+
 ### Changed
 - **The skill checks its finalists with the `skillmama` CLI.** Phase 3.5 now runs
   `npx -y skillmama@0.8.0 check <pkg>@<version> --json` instead of having the agent
@@ -70,6 +73,8 @@ Shipped to npm as `skillmama@0.8.0`.
 - **`skillmama --version` and `-v` print the version** instead of crashing. Other bad
   options are now usage errors rather than stack traces.
 - **`--ecosystem` ignores case**, so `pypi` works.
+- **`skillmama scan` reads platform-specific dependencies in `Cargo.toml`**
+  (`[target.<platform>.dependencies]`), which it used to skip.
 
 ---
 
