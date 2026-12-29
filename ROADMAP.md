@@ -1,13 +1,14 @@
 # Roadmap: what is left
 
-Status as of 2026-12-29: v1.15.0 is released, and `skillmama@0.8.0` is live on
-npm. Lint, typecheck, 257 tests, coverage thresholds, package validation and
+Status as of 2026-12-29: v1.16.0 is released, and `skillmama@0.8.0` is live on
+npm. Lint, typecheck, 258 tests, coverage thresholds, package validation and
 the drift guard all pass.
 
 `skillmama/SKILL.md` is the shipped product and the source of truth.
 `packages/core` implements the deterministic parts of the same pipeline as the
 `skillmama` npm package, which has its own 0.x version. The skill runs its
-`check` command on the finalists, and does the same checks by hand when it can't.
+`check` command on the finalists. When it can't, it looks up advisories itself and
+reports publisher history as not checked.
 
 What shipped, and when, is in [CHANGELOG.md](CHANGELOG.md). This file only
 tracks open work. Item numbers are stable, so closed items leave gaps.

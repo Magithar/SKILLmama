@@ -6,7 +6,17 @@ All notable changes to SKILLmama are documented here.
 
 ## [Unreleased]
 
+---
+
+## [1.16.0] - 2026-12-29
+
+No npm release: the CLI is still `skillmama@0.8.0`.
+
 ### Changed
+- **The README is a front page again.** It went from about 4,750 words to about 800: what
+  SKILLmama does, one real answer, how to install it, and what it does and doesn't check.
+  The details now live only in `REFERENCE.md`, which used to repeat most of the README.
+  Both describe the current answer format, with a real run from 2026-12-29 as the example.
 - **The skill answers with the decision and stops.** It gives the pick, why it fits,
   whether it was checked, the pinned install command, and anything needed first.
   Scores, sources, runners-up and blocked candidates follow when you ask "why".
