@@ -15,11 +15,35 @@
   and gives you one pick with a reason.
 </p>
 
-```bash
-npx skills add Magithar/SKILLmama -a claude-code -g
-```
+<p align="center">
+  <code>npx skills add Magithar/SKILLmama -a claude-code -g</code><br/>
+  then type <code>/skillmama</code> in Claude Code
+</p>
 
-Then type `/skillmama` in Claude Code. It also works with [Claude.ai, Codex, Antigravity and OpenCode](#install).
+<p align="center">
+  Also works with <a href="REFERENCE.md#claudeai-web--desktop">Claude.ai</a>, <a href="REFERENCE.md#openai-codex">OpenAI Codex</a>, <a href="REFERENCE.md#antigravity">Antigravity</a> and <a href="REFERENCE.md#opencode">OpenCode</a>.
+</p>
+
+---
+
+<p align="center">
+  <a href="#see-it-in-action">Demo</a> • <a href="#what-you-get">Example</a> • <a href="#install">Install</a> • <a href="#usage">Usage</a> • <a href="#what-it-checks">What it checks</a> • <a href="REFERENCE.md#core-workflow">How it works</a> • <a href="REFERENCE.md#security--quality-gate">Security</a>
+</p>
+
+---
+
+## See it in action
+
+![SKILLmama in 30 seconds: your AI suggests a library, SKILLmama checks fit and safety, blocks one with an unfixed critical flaw, then gives one pick with the reason](assets/skillmama-explainer.gif)
+
+<details>
+<summary><b>Watch a run in Claude Code</b></summary>
+
+![SKILLmama in Claude Code: scan the project, confirm constraints, run security checks, and rank the results](assets/skillmama-demo-short.gif)
+
+Recorded before v1.16.0, when the scores came first. You now get the pick first, and the scores when you ask.
+
+</details>
 
 ---
 
@@ -44,15 +68,6 @@ A real answer from 2026-12-29. The project was a small FastAPI app that already 
 
 Say "why" and you get the scores, the runners-up, and a link to the source of every number.
 [See the rest of this run](REFERENCE.md#end-to-end-example).
-
-<details>
-<summary><b>Watch a run in Claude Code</b></summary>
-
-![SKILLmama in Claude Code: scan the project, confirm constraints, run security checks, and rank the results](assets/skillmama-demo-short.gif)
-
-Recorded before v1.16.0, when the scores came first. You now get the pick first, and the scores when you ask.
-
-</details>
 
 ---
 

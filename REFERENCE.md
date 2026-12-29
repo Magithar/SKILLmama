@@ -548,9 +548,7 @@ Inspired by [Philipp Schmid](https://github.com/philschmid)'s (Google DeepMind) 
 
 ## Demos
 
-**In 30 seconds.** The scores and security results in this overview are examples, not a real run.
-
-![SKILLmama in 30 seconds: your AI suggests a library, SKILLmama checks fit and safety, then ranks the top 3](assets/skillmama-explainer.gif)
+The 30-second overview and a Claude Code run are in the [README](README.md#see-it-in-action).
 
 **In Antigravity**
 

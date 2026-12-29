@@ -6,6 +6,12 @@ All notable changes to SKILLmama are documented here.
 
 ## [Unreleased]
 
+### Changed
+- **The 30-second overview shows what the skill does now.** It used to show Chroma passing
+  the security check and a top 3 with example scores. It now shows Chroma blocked and one
+  pick with the reason, from a real run on 2026-12-29.
+- **The README has its link rows back**: the jump links and the list of supported agents.
+
 ---
 
 ## [1.16.0] - 2026-12-29
