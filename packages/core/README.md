@@ -94,8 +94,8 @@ SKILL.md runs are plain HTTP APIs, so this one is genuinely deterministic:
 the [OSV.dev](https://osv.dev) advisory query (severity off
 `database_specific.severity`, `hasFix` from any `fixed` event, PYSEC-*/
 GHSA-* twins deduped on aliases with severity read off the GHSA twin) and
-the npm and crates.io publisher-continuity checks — a faithful port of
-SKILL.md Check 2's reference script(s) with all four load-bearing rules:
+the npm and crates.io publisher-continuity checks, the only implementation of
+SKILL.md's Check 2, with four load-bearing rules:
 sort by publish time not registry key/list order; a handoff means the old
 guard never publishes again; only the most recent handoff under 12 months
 is ever reported; non-human publishers are dropped before detection (npm's

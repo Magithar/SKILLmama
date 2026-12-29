@@ -264,7 +264,7 @@ Exit code 3 means BLOCKED, and the JSON is still valid. If the command says the 
 
 The CLI does not read docs or code, so you still apply the DISCARD, WARN and FLAG content rules below yourself.
 
-**Fallback.** If the CLI can't run (no shell or Node.js, permission declined, download failed, or no JSON came back), don't retry it. Run Check 1 and Check 2 by hand as written below. If those can't run either, report `N/A (unverified)`.
+**Fallback.** If the CLI can't run (no shell or Node.js, permission declined, download failed, or no JSON came back), don't retry it. Run Check 1 by hand as written below. Check 2 needs the CLI, so report publisher history as `N/A (unverified)`, not checked. If Check 1 can't run either, report that as `N/A (unverified)` too. The answer then says ⚠️ not fully checked.
 
 ### The two checks
 
@@ -285,61 +285,13 @@ Severity is `vulns[].database_specific.severity` (CRITICAL / HIGH / MODERATE / L
 
 Publish rights changing hands is the supply-chain failure advisory scanning cannot see, because advisories only exist after public disclosure. In the event-stream case this signal was available on 2018-09-05, while the advisory did not land until 2018-11-26.
 
-```bash
-f=$(mktemp) && curl -s "https://registry.npmjs.org/<pkg>" -o "$f"
-python3 -c "
-import json,sys,datetime
-BOTS={'GitHub Actions','semantic-release-bot','npm','types','oss-bot','npm-cli-ops','react-bot','renovate-bot'}
-d=json.load(open(sys.argv[1])); t=d.get('time',{})
-vs=sorted([(v,m) for v,m in d.get('versions',{}).items() if v in t], key=lambda x: t[x[0]])
-h=[(v,m.get('_npmUser',{}).get('name'),t[v][:10]) for v,m in vs]
-h=[x for x in h if x[1] and x[1] not in BOTS]
-seen=set(); last=None
-for i,(v,who,when) in enumerate(h):
-    if seen and who not in seen and not (set(seen) & {x[1] for x in h[i:]}): last=(h[i-1],(v,who,when))
-    seen.add(who)
-if not last: print('publisher: no handoff (solo, team rotation, or CI-published)')
-else:
-    mo=(datetime.date.today()-datetime.date.fromisoformat(last[1][2])).days/30.44
-    print(f'HANDOFF: {last[0][1]} (last @{last[0][0]}) -> {last[1][1]} (@{last[1][0]}, {last[1][2]}, {mo:.0f}mo ago)' if mo<12
-          else f'handoff {mo:.0f}mo ago - stale, do not report')
-" "$f"
-```
+The CLI runs this check. Don't rebuild it by hand: the rules are easy to get wrong, and a wrong result is worse than an honest "not checked". What it reports, so you can explain a finding:
 
-The registry response is saved to a file and parsed as JSON data. Nothing downloaded is ever executed; the only code that runs is the script written here.
-
-Four rules make this a signal instead of noise. Each was wrong in an earlier revision and is load-bearing:
-
-- **Sort by publish time, not packument key order.** Backport releases (4.x published after 5.x) break key order.
-- **A handoff means the old guard never publishes again.** Any human-to-human change is the wrong test: it fires on express, lodash, and chalk, which rotate releases among an active team. Require that no prior publisher appears after the newcomer arrives.
-- **Only the most recent handoff, and only under 12 months.** Nearly every long-lived package has an old handoff (debug 2018, semver 2022, @babel/core 2018). Measured over 98 popular npm packages: 51% carry a stale handoff, so without the recency filter this fires on more than half of npm and users learn to ignore it. With it, 7%.
-- **Skip bot and unknown publishers.** A move to `GitHub Actions` is a CI migration, not a handoff. Versions with no `_npmUser` must be dropped, not treated as a publisher named `?`. Keep the bot list literal: a regex generalization was measured against it across 98 packages and scored identically (7.1% both), so it is complexity with no benefit. Org automation accounts outside the list (`typescript-deploys` -> `microsoft1es`) can still produce roughly 1 false positive per 100, obvious on sight because the output names both publishers.
+- **A handoff means the earlier publishers never publish again** once the newcomer arrives. Teams that rotate releases, such as express, lodash and rustls, are not handoffs.
+- **Only the most recent handoff, and only under 12 months old.** Measured over 98 popular npm packages, 51% carry an older one, so reporting those would teach users to ignore the warning.
+- **Automation accounts and unknown publishers are skipped.** A move to CI publishing is not a handoff. On npm the skipped accounts are: `GitHub Actions`, `semantic-release-bot`, `npm`, `types`, `oss-bot`, `npm-cli-ops`, `react-bot`, `renovate-bot`. An organization's own automation account can still show up as a false alarm, which is why the finding names both publishers.
 
 This catches handoffs, not account takeovers. In the ua-parser-js, rc, and coa compromises the attacker published under the legitimate maintainer's name, so publisher continuity reads clean and only Check 1 catches them, after disclosure. Say so rather than implying takeover coverage.
-
-**crates.io runs the same check, adapted to its shape:**
-
-```bash
-f=$(mktemp) && curl -s -H "User-Agent: skillmama (contact: <your-contact-info>)" "https://crates.io/api/v1/crates/<crate>" -o "$f"
-python3 -c "
-import json,sys,datetime
-d=json.load(open(sys.argv[1]))
-vs=sorted(d.get('versions',[]), key=lambda v: v['created_at'])
-h=[(v['num'], (v.get('published_by') or {}).get('login'), v['created_at'][:10]) for v in vs]
-h=[x for x in h if x[1]]
-seen=set(); last=None
-for i,(v,who,when) in enumerate(h):
-    if seen and who not in seen and not (set(seen) & {x[1] for x in h[i:]}): last=(h[i-1],(v,who,when))
-    seen.add(who)
-if not last: print('publisher: no handoff (solo, team rotation, or trusted-publishing/CI)')
-else:
-    mo=(datetime.date.today()-datetime.date.fromisoformat(last[1][2])).days/30.44
-    print(f'HANDOFF: {last[0][1]} (last @{last[0][0]}) -> {last[1][1]} (@{last[1][0]}, {last[1][2]}, {mo:.0f}mo ago)' if mo<12
-          else f'handoff {mo:.0f}mo ago - stale, do not report')
-" "$f"
-```
-
-crates.io needs no separate bot list: `published_by` is null both for trusted publishing (a CI-based release with no human account — crates.io's equivalent of npm's `GitHub Actions`) and for versions published before crates.io tracked publishers at all, so a null login is dropped the same way a missing `_npmUser` is. The four rules above apply unchanged — in particular, rustls rotates releases among an active team (`ctz`, `djc`, `cpu`) the same way express/lodash/chalk do on npm, so "any human-to-human change" is still the wrong test. crates.io's crawler policy 403s requests with no descriptive `User-Agent`; npm's registry has no such requirement.
 
 PyPI and Go expose no per-release uploader, so report `N/A (unsupported ecosystem)` for candidates on those registries. Never imply it was checked. This is a fixed limit of the registry, not a failed check, so on its own it doesn't change the verdict: a candidate with clean OSV results is still PASS, with the `N/A` shown next to it. A check that was attempted and failed is different (see unreachable, below).
 
@@ -566,4 +518,4 @@ One line: [stack] · [constraints] · checked at [YYYY-MM-DD HH:MM UTC] · searc
 - Do NOT append a "Sources:" section at the end of results. Inline links within candidate entries are sufficient — the trailing block is redundant and clutters the output.
 - Never score a candidate that's already a detected dependency in the Stack Profile — surface it as `ALREADY PRESENT` in Also Considered instead.
 - Compatibility scores must reflect verified local environment checks (env vars, CLI, config files), not just inferred stack fit — flag missing required deps with a note rather than silently scoring high.
-- Do NOT show a Phase 3.5 section in the output. Security is an internal gate only — surface findings inline via the answer's `Checked:` line and each runner-up's `Security:` line in Phase 5.
+- Report every security finding to the user, next to the package it concerns: on the answer's `Checked:` line, on each runner-up's `Security:` line, or in the BLOCKED row. A separate security section isn't needed.

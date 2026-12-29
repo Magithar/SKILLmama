@@ -288,8 +288,8 @@ type ParsedPublishHistoryEntry = {
 
 /**
  * npm packument -> recent human-to-human publisher handoff, or null. Pure.
- * Faithful port of SKILL.md Check 2's reference script, whose four rules
- * make this a signal instead of noise:
+ * This is the implementation of SKILL.md Check 2, which runs it through the
+ * CLI. Four rules make it a signal instead of noise:
  *
  *  - Versions sort by publish TIME, never packument key order — backport
  *    releases (4.x published after 5.x) break key order.

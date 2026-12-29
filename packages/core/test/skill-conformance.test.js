@@ -303,14 +303,14 @@ test("SKILL.md's Maintenance table has no gap left uncovered", () => {
 });
 
 // ---------------------------------------------------------------------------
-// 4. The npm bot-publisher list (Phase 3.5 Check 2's reference script).
+// 4. The npm bot-publisher list (Phase 3.5 Check 2).
 // ---------------------------------------------------------------------------
 
-test("NPM_BOT_PUBLISHERS is exactly SKILL.md's BOTS set", () => {
-  const match = /^BOTS=\{(.+)\}$/m.exec(SKILL);
-  assert.ok(match, "SKILL.md conformance: the BOTS={...} line was not found");
-  const fromSkill = [...match[1].matchAll(/'([^']*)'/g)].map((m) => m[1]);
-  assert.ok(fromSkill.length > 0, "SKILL.md conformance: BOTS parsed as empty");
+test("NPM_BOT_PUBLISHERS is exactly SKILL.md's skipped accounts", () => {
+  const match = /On npm the skipped accounts are: (.+?)\. /.exec(SKILL);
+  assert.ok(match, "SKILL.md conformance: the skipped-accounts sentence was not found");
+  const fromSkill = [...match[1].matchAll(/`([^`]*)`/g)].map((m) => m[1]);
+  assert.ok(fromSkill.length > 0, "SKILL.md conformance: skipped accounts parsed as empty");
   assert.deepEqual(
     [...NPM_BOT_PUBLISHERS].sort(),
     [...fromSkill].sort(),

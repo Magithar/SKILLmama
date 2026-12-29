@@ -18,7 +18,7 @@ tracks open work. Item numbers are stable, so closed items leave gaps.
 
 | # | Task | Notes |
 | --- | --- | --- |
-| 14 | Wait for the skills.sh re-audit | Filed as vercel-labs/skills#2793 on 2026-11-19, covering both stale audits. SKILLmama: Gen Agent Trust Hub FAIL from Nov 6, for the `curl \| python3` pattern removed in v1.10.0. dep-egress: Snyk W007 FAIL from Aug 8, for text removed the same day. Snyk W011 on SKILLmama may stay a WARN, since the skill reads third-party content by design. Close this once both badges show a newer audit date. |
+| 14 | Clear the skills.sh audit labels | Re-audited 2026-12-29: Gen Agent Trust Hub HIGH, Snyk CRITICAL (E004), Socket pass. Snyk objected to a rule that read as hiding the security gate from the user; Gen to the `python3 -c` parsing of registry responses. Both were changed the same day. Needs a new audit to confirm. Snyk W011 may stay, since the skill reads third-party content by design. dep-egress (Snyk W007) is still covered by vercel-labs/skills#2793. |
 
 ## P2: hygiene
 

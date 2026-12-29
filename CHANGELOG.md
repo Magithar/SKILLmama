@@ -15,6 +15,12 @@ All notable changes to SKILLmama are documented here.
   app's own URL counted as a missing dependency in some runs and not in others, so the
   same pick scored 9.5 or 8.3. Only something the project doesn't have, such as a
   service it doesn't run, lowers Compatibility now.
+- **The skill no longer carries its own scripts.** The publisher check runs only through
+  the CLI. When the CLI can't run, the skill still checks advisories, and reports
+  publisher history as not checked. Registry audits had flagged the scripts, which
+  parsed downloaded data, as running downloaded code.
+- **A rule that read as hiding security checks was reworded.** The skill reports every
+  security finding next to the package it concerns, as it already did.
 
 ---
 
